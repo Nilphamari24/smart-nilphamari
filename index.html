@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>স্মার্ট নীলফামারী</title>
+<style>
+*{box-sizing:border-box;font-family:Hind Siliguri,Arial,sans-serif}
+body{margin:0;background:#f2f7f2}
+.header{background:#0a7a42;color:#fff;padding:18px;text-align:center;border-radius:0 0 20px 20px}
+.header h1{margin:0;font-size:22px}
+.header p{margin:5px 0 0;font-size:13px;opacity:.9}
+.search{margin:12px;background:#fff;padding:12px;border-radius:12px;display:flex;gap:8px}
+.search input{flex:1;border:none;outline:none;font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 90px}
+.card{background:#fff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer}
+.card span{font-size:32px}
+.card b{display:block;margin-top:8px;font-size:15px}
+.card small{color:#666;font-size:12px}
+.page{display:none;padding:0 12px 90px}
+.page.active{display:block}
+.item{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.item h3{margin:0 0 4px;font-size:16px}
+.item p{margin:2px 0;color:#555;font-size:13px}
+.btn{display:inline-block;background:#0a7a42;color:#fff;padding:9px 14px;border-radius:20px;text-decoration:none;font-size:13px;margin-top:8px;margin-right:6px}
+.btn2{background:#fff;color:#0a7a42;border:1px solid #0a7a42}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd}
+.nav button{border:none;background:none;font-size:12px;cursor:pointer}
+.nav button.active{color:#0a7a42;font-weight:bold}
+.back{background:#eee;border:none;padding:8px 12px;border-radius:20px;margin:12px 0;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>🌿 স্মার্ট নীলফামারী</h1>
+<p>আপনার জেলা, আপনার হাতের মুঠোয়</p>
+</div><div style="background:#d32f2f;color:#fff;padding:8px;font-weight:bold"><marquee>🇧🇩 মহান বিজয় দিবস উপলক্ষে সকলকে বিজয় দিবসের শুভেচ্ছা - স্মার্ট নীলফামারীর পক্ষ থেকে 🇧🇩</marquee></div>
+
+<!-- HOME -->
+<div id="home" class="page active">
+<div class="search">🔍 <input placeholder="হাসপাতাল, ডাক্তার, স্কুল খুঁজুন..."></div>
+<div class="grid">
+<div class="card" onclick="show('upazila')"><span>🏛️</span><b>উপজেলা ও ইউনিয়ন</b><small>৬টি উপজেলা</small></div>
+<div class="card" onclick="show('chairman')"><span>👥</span><b>চেয়ারম্যান ও মেম্বার</b><small>জনপ্রতিনিধি</small></div>
+<div class="card" onclick="show('hospital')"><span>🏥</span><b>হাসপাতাল ও ক্লিনিক</b><small>২৪ জন বিশেষজ্ঞ</small></div>
+<div class="card" onclick="show('school')"><span>🎓</span><b>স্কুল ও কলেজ</b><small>১২৫টি প্রতিষ্ঠান</small></div>
+<div class="card" onclick="show('office')"><span>🏢</span><b>সরকারি অফিস</b><small>সকল দপ্তর</small></div>
+<div class="card" onclick="show('transport')"><span>🚌</span><b>বাস ও ট্রেন</b><small>সময়সূচি</small></div>
+</div>
+<div style="padding:0 12px"><div class="item"><h3>📢 জরুরি নাম্বার</h3><p>জাতীয় জরুরি: ৯৯৯ | অ্যাম্বুলেন্স: ০১৭১১-১২৩৪৫৬</p><a class="btn" href="tel:999">৯৯৯-এ কল করুন</a></div></div>
+</div>
+
+<!-- HOSPITAL -->
+<div id="hospital" class="page">
+<button class="back" onclick="show('home')">← ফিরে যান</button>
+<h2>🏥 হাসপাতাল ও ক্লিনিক</h2>
+<div class="item"><h3>নীলফামারী আধুনিক সদর হাসপাতাল</h3><p>সরকারি • ২৪ ঘণ্টা খোলা • ১২ জন বিশেষজ্ঞ</p><a class="btn" href="tel:01711123456">📞 কল করুন</a><a class="btn btn2" onclick="show('doctor')">ডাক্তার দেখুন →</a></div>
+<div class="item"><h3>সৈয়দপুর ১০০ শয্যা হাসপাতাল</h3><p>সরকারি • ২৪ ঘণ্টা খোলা • ৮ জন বিশেষজ্ঞ</p><a class="btn" href="tel:01711123457">📞 কল করুন</a></div>
+<div class="item"><h3>নীলফামারী ডায়াবেটিক ও জেনারেল হাসপাতাল</h3><p>বেসরকারি • সকাল ৯টা - রাত ৯টা</p><a class="btn" href="tel:01711123458">📞 কল করুন</a></div>
+<div class="item"><h3>ডোমার উপজেলা স্বাস্থ্য কমপ্লেক্স</h3><p>সরকারি • ২৪ ঘণ্টা খোলা</p><a class="btn" href="tel:01711123459">📞 কল করুন</a></div>
+<div class="item"><h3>জলঢাকা উপজেলা স্বাস্থ্য কমপ্লেক্স</h3><p>সরকারি • ২৪ ঘণ্টা খোলা</p><a class="btn" href="tel:01711123460">📞 কল করুন</a></div>
+</div>
+
+<!-- DOCTOR -->
+<div id="doctor" class="page">
+<button class="back" onclick="show('hospital')">← ফিরে যান</button>
+<h2>👨‍⚕️ ডাক্তার ও সিরিয়াল</h2>
+<div class="item"><h3>ডা. মো. রফিকুল ইসলাম</h3><p>মেডিসিন বিশেষজ্ঞ • এমবিবিএস, এফসিপিএস</p><p>⏰ বিকাল ৪টা - রাত ৮টা | 💰 ভিজিট ৪০০ টাকা</p><a class="btn" href="tel:01711123456">📞 সিরিয়াল নিন</a></div>
+<div class="item"><h3>ডা. নাসরিন আক্তার</h3><p>গাইনী ও প্রসূতি বিশেষজ্ঞ • এমবিবিএস, ডিজিও</p><p>⏰ সকাল ১০টা - দুপুর ২টা | 💰 ভিজিট ৫০০ টাকা</p><a class="btn" href="tel:01711123457">📞 সিরিয়াল নিন</a></div>
+<div class="item"><h3>ডা. মো. শাহজাহান আলী</h3><p>শিশু বিশেষজ্ঞ • এমবিবিএস, ডিসিএইচ</p><p>⏰ বিকাল ৩টা - সন্ধ্যা ৭টা | 💰 ভিজিট ৩০০ টাকা</p><a class="btn" href="tel:01711123458">📞 সিরিয়াল নিন</a></div>
+</div>
+
+<!-- UPAZILA -->
+<div id="upazila" class="page">
+<button class="back" onclick="show('home')">← ফিরে যান</button>
+<h2>🏛️ উপজেলা ও ইউনিয়ন</h2>
+<div class="item"><h3>নীলফামারী সদর</h3><p>১৫টি ইউনিয়ন • জনসংখ্যা ৪,৫২,০০০</p><a class="btn" href="tel:01711123461">📞 উপজেলা অফিসে কল</a></div>
+<div class="item"><h3>সৈয়দপুর</h3><p>৫টি ইউনিয়ন • জনসংখ্যা ২,৬৪,০০০</p><a class="btn" href="tel:01711123462">📞 কল করুন</a></div>
+<div class="item"><h3>ডোমার</h3><p>১০টি ইউনিয়ন • জনসংখ্যা ২,৮৯,০০০</p><a class="btn" href="tel:01711123463">📞 কল করুন</a></div>
+<div class="item"><h3>ডিমলা</h3><p>১০টি ইউনিয়ন • জনসংখ্যা ৩,১২,০০০</p><a class="btn" href="tel:01711123464">📞 কল করুন</a></div>
+<div class="item"><h3>জলঢাকা</h3><p>১১টি ইউনিয়ন • জনসংখ্যা ৩,৪৫,০০০</p><a class="btn" href="tel:01711123465">📞 কল করুন</a></div>
+<div class="item"><h3>কিশোরগঞ্জ</h3><p>৯টি ইউনিয়ন • জনসংখ্যা ২,৯৮,০০০</p><a class="btn" href="tel:01711123466">📞 কল করুন</a></div>
+</div>
+
+<!-- CHAIRMAN -->
+<div id="chairman" class="page">
+<button class="back" onclick="show('home')">← ফিরে যান</button>
+<h2>👥 চেয়ারম্যান ও মেম্বার</h2>
+<div class="item"><h3>মো. আব্দুল মালেক</h3><p>চেয়ারম্যান • কুন্দপুকুর ইউনিয়ন</p><p>⏰ সকাল ৯টা - বিকাল ৫টা</p><a class="btn" href="tel:01711123467">📞 কল করুন</a></div>
+<div class="item"><h3>মো. রবিউল ইসলাম</h3><p>চেয়ারম্যান • সোনারায় ইউনিয়ন</p><a class="btn" href="tel:01711123468">📞 কল করুন</a></div>
+<div class="item"><h3>মো. শফিকুল ইসলাম</h3><p>মেম্বার • ৩ নং ওয়ার্ড</p><a class="btn" href="tel:01711123469">📞 কল করুন</a></div>
+</div>
+
+<!-- SCHOOL -->
+<div id="school" class="page">
+<button class="back" onclick="show('home')">← ফিরে যান</button>
+<h2>🎓 স্কুল ও কলেজ</h2>
+<div class="item"><h3>নীলফামারী সরকারি কলেজ</h3><p>EIIN: 123456 • প্রতিষ্ঠিত ১৯৫৮ • ৩,২০০+ শিক্ষার্থী</p><a class="btn" href="tel:01711123470">📞 কল করুন</a></div>
+<div class="item"><h3>নীলফামারী সরকারি উচ্চ বিদ্যালয়</h3><p>EIIN: 123457 • প্রতিষ্ঠিত ১৮৮২ • ১,৮০০+ শিক্ষার্থী</p><a class="btn" href="tel:01711123471">📞 কল করুন</a></div>
+<div class="item"><h3>সৈয়দপুর সরকারি বিজ্ঞান কলেজ</h3><p>EIIN: 123458 • ১,২০০+ শিক্ষার্থী</p><a class="btn" href="tel:01711123472">📞 কল করুন</a></div>
+</div>
+
+<!-- OFFICE -->
+<div id="office" class="page">
+<button class="back" onclick="show('home')">← ফিরে যান</button>
+<h2>🏢 সরকারি অফিস</h2>
+<div class="item"><h3>জেলা প্রশাসকের কার্যালয় (ডিসি অফিস)</h3><p>সকাল ৯টা - বিকাল ৫টা • রবি - বৃহস্পতি</p><a class="btn" href="tel:055123456">📞 কল করুন</a></div>
+<div class="item"><h3>পুলিশ সুপারের কার্যালয় (এসপি অফিস)</h3><p>২৪ ঘণ্টা খোলা • জরুরি: ৯৯৯</p><a class="btn" href="tel:999">📞 কল করুন</a></div>
+<div class="item"><h3>ফায়ার সার্ভিস ও সিভিল ডিফেন্স</h3><p>২৪ ঘণ্টা • জরুরি: ৯৯৯</p><a class="btn" href="tel:999">📞 কল করুন</a></div>
+<div class="item"><h3>বিদ্যুৎ অফিস (পল্লী বিদ্যুৎ)</h3><p>সকাল ৯টা - বিকাল ৫টা • অভিযোগ: ১৬৮৯৯</p><a class="btn" href="tel:16899">📞 কল করুন</a></div>
+</div>
+
+<!-- TRANSPORT -->
+<div id="transport" class="page">
+<button class="back" onclick="show('home')">← ফিরে যান</button>
+<h2>🚌 বাস ও ট্রেন সময়সূচি</h2>
+<div class="item"><h3>🚆 নীলসাগর এক্সপ্রেস</h3><p>চিলাহাটি → ঢাকা • ছাড়ে: রাত ৮:০০ • পৌঁছে: ভোর ৫:৩০</p><p>💰 শোভন চেয়ার: ৪৯৫ টাকা</p></div>
+<div class="item"><h3>🚆 চিলাহাটি এক্সপ্রেস</h3><p>চিলাহাটি → ঢাকা • ছাড়ে: বিকাল ৫:০০</p><p>💰 শোভন চেয়ার: ৪৯৫ টাকা</p></div>
+<div class="item"><h3>🚆 বরেন্দ্র এক্সপ্রেস</h3><p>চিলাহাটি → রাজশাহী • ছাড়ে: সকাল ৯:০০</p></div>
+<div class="item"><h3>🚌 হানিফ পরিবহন</h3><p>নীলফামারী → ঢাকা • প্রতি ৩০ মিনিট পর পর • ভাড়া: ৭০০ টাকা</p></div>
+<div class="item"><h3>🚌 শ্যামলী পরিবহন</h3><p>নীলফামারী → ঢাকা • সকাল ৭টা - রাত ১০টা • ভাড়া: ৭৫০ টাকা</p></div>
+</div>
+
+<div class="nav">
+<button onclick="show('home')" id="n-home" class="active">🏠<br>হোম</button>
+<button onclick="show('hospital')" id="n-hospital">🏥<br>হাসপাতাল</button>
+<button onclick="show('doctor')" id="n-doctor">👨‍⚕️<br>ডাক্তার</button>
+<button onclick="show('transport')" id="n-transport">🚌<br>বাস/ট্রেন</button>
+</div>
+
+<script>
+function show(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+let n=document.getElementById('n-'+id); if(n) n.classList.add('active');
+window.scrollTo(0,0);
+}
+</script>
+</body>
+  </html>
