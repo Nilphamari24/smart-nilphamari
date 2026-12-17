@@ -24,6 +24,7 @@ a{display:block;margin-top:18px;color:#0f766e;text-decoration:none;font-weight:b
 <input type="tel" id="phone" placeholder="মোবাইল নম্বর লিখুন">
 <input type="password" id="password" placeholder="পাসওয়ার্ড লিখুন">
 <button onclick="login()">লগইন করুন</button>
+  <button onclick="var p=document.getElementById('phone').value;var w=document.getElementById('password').value;if(p==''||w==''){alert('মোবাইল নম্বর ও পাসওয়ার্ড দিন');}else{localStorage.setItem('userPhone',p);localStorage.setItem('userPass',w);alert('অ্যাকাউন্ট তৈরি হয়েছে');window.location.href='index.html';}" style="background:#1565c0;">নতুন অ্যাকাউন্ট খুলুন</button>
 <a href="index.html">হোম পেজে ফিরে যান</a>
 </div>
 <script>
