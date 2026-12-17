@@ -139,5 +139,19 @@ let n=document.getElementById('n-'+id); if(n) n.classList.add('active');
 window.scrollTo(0,0);
 }
 </script>
+  <script>
+let userName=localStorage.getItem('user_name');
+if(userName){
+let btn=document.querySelector('a[href="login.html"]');
+btn.textContent='👋 '+userName;
+btn.href='#';
+btn.onclick=function(){
+if(confirm('লগআউট করবা?')){
+localStorage.removeItem('user_name');
+location.reload();
+}
+};
+}
+  </script>
 </body>
   </html>
