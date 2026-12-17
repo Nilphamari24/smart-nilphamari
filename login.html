@@ -5,39 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>লগইন - স্মার্ট নীলফামারী</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#0f766e;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-.box{background:#fff;width:100%;max-width:400px;padding:30px 25px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center}
-h1{color:#0f766e;font-size:28px;margin-bottom:8px}
-p{color:#555;margin-bottom:25px}
-input{width:100%;padding:15px;margin-bottom:15px;border:1px solid #ddd;border-radius:12px;font-size:16px;outline:none}
-input:focus{border-color:#0f766e}
-button{width:100%;padding:15px;background:#0f766e;color:#fff;border:none;border-radius:12px;font-size:18px;font-weight:bold;cursor:pointer}
-button:active{background:#115e59}
-a{display:block;margin-top:18px;color:#0f766e;text-decoration:none;font-weight:bold}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f766e;min-height:100vh;display:flex;justify-content:center;align-items:center;font-family:Arial}
+.box{background:#fff;width:90%;max-width:400px;padding:28px 25px;border-radius:20px}
+h1{color:#0f766e;font-size:28px;text-align:center}
+p{color:#555;text-align:center;margin:8px 0 25px}
+input{width:100%;padding:15px;margin-bottom:15px;border:1px solid #ccc;border-radius:12px;font-size:16px}
+.green{width:100%;padding:15px;border:none;border-radius:12px;background:#0f766e;color:white;font-size:17px;font-weight:bold}
+.blue{width:100%;padding:15px;border:none;border-radius:12px;background:#1877f2;color:white;font-size:17px;font-weight:bold;margin-top:15px}
 </style>
 </head>
 <body>
 <div class="box">
 <h1>স্মার্ট নীলফামারী</h1>
 <p>আপনার অ্যাকাউন্টে লগইন করুন</p>
-<input type="tel" id="phone" placeholder="মোবাইল নম্বর লিখুন">
-<input type="password" id="password" placeholder="পাসওয়ার্ড লিখুন">
-<button onclick="login()">লগইন করুন</button>
-  <button onclick="var p=document.getElementById('phone').value;var w=document.getElementById('password').value;if(p==''||w==''){alert('মোবাইল নম্বর ও পাসওয়ার্ড দিন');}else{localStorage.setItem('userPhone',p);localStorage.setItem('userPass',w);alert('অ্যাকাউন্ট তৈরি হয়েছে');window.location.href='index.html';}" style="background:#1565c0;">নতুন অ্যাকাউন্ট খুলুন</button>
-<a href="index.html">হোম পেজে ফিরে যান</a>
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="পাসওয়ার্ড">
+<button class="green" onclick="login()">লগইন করুন</button>
+<button class="blue" onclick="window.location.href='register.html'">নতুন অ্যাকাউন্ট খুলুন</button>
 </div>
 <script>
 function login(){
-  var phone=document.getElementById('phone').value.trim();
-  var password=document.getElementById('password').value.trim();
-  if(phone===''||password===''){
-    alert('মোবাইল নম্বর ও পাসওয়ার্ড দিন');
-    return;
-  }
-  localStorage.setItem('userPhone',phone);
-  alert('লগইন সফল হয়েছে');
-  window.location.href='index.html';
+let email=document.getElementById('email').value;
+let pass=document.getElementById('password').value;
+if(email==localStorage.getItem('user_email') && pass==localStorage.getItem('user_pass')){
+alert('লগইন হয়েছে!');
+window.location.href='index.html';
+}else{
+alert('Email বা পাসওয়ার্ড ভুল। আগে নতুন অ্যাকাউন্ট খুলুন।');
+}
 }
 </script>
 </body>
