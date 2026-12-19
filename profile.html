@@ -25,7 +25,7 @@ p{color:#555;font-size:16px}
 <a class="btn home" href="index.html">🏠 হোমপেজে যান</a>
 <a class="btn logout" href="#" onclick="logout();return false;">🚪 লগআউট করুন</a>
 </div>
-  <script>let n=localStorage.getItem('user_name');if(n)localStorage.setItem('currentUser',JSON.stringify({name:n,mobile:localStorage.getItem('user_email')}));else localStorage.removeItem('currentUser')</script>
+<script>let n=localStorage.getItem('user_name');if(n)localStorage.setItem('currentUser',JSON.stringify({name:n,mobile:localStorage.getItem('user_email')}));else localStorage.removeItem('currentUser')</script>
 <script>
 let u=null;
 try{u=JSON.parse(localStorage.getItem('currentUser')||localStorage.getItem('loggedInUser')||localStorage.getItem('user')||'null')}catch(e){}
@@ -38,6 +38,8 @@ function logout(){
 localStorage.removeItem('currentUser');
 localStorage.removeItem('loggedInUser');
 localStorage.removeItem('user');
+localStorage.removeItem('user_name');
+localStorage.removeItem('user_email');
 location.href='index.html';
 }
 </script>
