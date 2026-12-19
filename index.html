@@ -222,4 +222,39 @@ window.saveEntry = async function() {
 window.delEntry = async function(i) {
   if (entries[i] && entries[i].id) await db.collection("entries").doc(entries[i].id).delete();
 };
+</script><script>
+let myProducts = [];
+function drawProducts() {
+  const box = document.getElementById("productList");
+  if (!box) return;
+  box.innerHTML = myProducts.length ? myProducts.map(p =>
+    `<div class="entry"><b>${p.title}</b><br><span class="price">৳ ${p.price}</span><br>${p.area}<br><a href="tel:${p.phone}">📞 ${p.phone}</a></div>`
+  ).join("") : "এখনো পণ্য যোগ হয় নাই";
+}
+db.collection("products").onSnapshot(snap => {
+  myProducts = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  drawProducts();
+});
+window.saveProduct = async function() {
+  const t = document.getElementById("pTitle").value;
+  const pr = document.getElementById("pPrice").value;
+  const ph = document.getElementById("pPhone").value;
+  const ar = document.getElementById("pArea").value;
+  if (!t || !pr || !ph) return alert("পণ্যের নাম, দাম আর ফোন নম্বর দিন");
+  await db.collection("products").add({title: t, price: pr, phone: ph, area: ar});
+  document.getElementById("pTitle").value = document.getElementById("pPrice").value = document.getElementById("pPhone").value = document.getElementById("pArea").value = "";
+  alert("পণ্য যোগ হইছে, এখন সবার ফোনে দেখাবে");
+};
+const oldShowBazaar = window.showBazaar;
+window.showBazaar = function() { if (oldShowBazaar) oldShowBazaar(); drawProducts(); };
+window.editEntry = async function(i) {
+  const e = entries[i]; if (!e) return;
+  document.getElementById("cat").value = e.cat;
+  document.getElementById("name").value = e.name;
+  document.getElementById("phone").value = e.phone;
+  document.getElementById("area").value = e.area;
+  if (e.id) await db.collection("entries").doc(e.id).delete();
+  alert("তথ্য উপরে উঠছে, ঠিক কইরা আবার সেভ করুন");
+  scrollTo(0, 0);
+};
 </script></body></html>
