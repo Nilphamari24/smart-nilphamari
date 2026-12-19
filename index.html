@@ -192,4 +192,34 @@ $("search").oninput=e=>{let q=e.target.value.trim();if(!q)return renderHome();
 let found=cats.filter(c=>c.includes(q));
 $("home").innerHTML=`<div class="card"><h2>খোঁজার ফলাফল</h2><div class="grid">${found.map(c=>`<div class="item" onclick="openCat('${c}')"><div class="icon">🔎</div>${c}</div>`).join("")||"কিছু পাওয়া যায় নাই"}</div></div>`};
 renderHome();loadWeather();
+</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyCYHVaAGbKnRMF41TDdCPGT0bIr6X9bknE",
+  authDomain: "smart-nilphamari-6b77b.firebaseapp.com",
+  projectId: "smart-nilphamari-6b77b",
+  storageBucket: "smart-nilphamari-6b77b.firebasestorage.app",
+  messagingSenderId: "303769752257",
+  appId: "1:303769752257:web:57789a0cdc084aeb1cba40"
+});
+const db = firebase.firestore();
+db.collection("entries").onSnapshot(snap => {
+  entries = snap.docs.map(d => ({id: d.id, ...d.data()}));
+  if (typeof renderAdmin === "function") renderAdmin();
+});
+window.saveEntry = async function() {
+  if (!document.getElementById("name").value || !document.getElementById("phone").value) return alert("নাম আর ফোন নম্বর দিন");
+  await db.collection("entries").add({
+    cat: document.getElementById("cat").value,
+    name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    area: document.getElementById("area").value
+  });
+  document.getElementById("name").value = document.getElementById("phone").value = document.getElementById("area").value = "";
+  alert("সেভ হয়ে গেছে, এখন সবার ফোনে দেখাবে");
+};
+window.delEntry = async function(i) {
+  if (entries[i] && entries[i].id) await db.collection("entries").doc(entries[i].id).delete();
+};
 </script></body></html>
