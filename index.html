@@ -257,4 +257,50 @@ window.editEntry = async function(i) {
   alert("তথ্য উপরে উঠছে, ঠিক কইরা আবার সেভ করুন");
   scrollTo(0, 0);
 };
-</script></body></html>
+</script><script>
+(function() {
+  var pCard = document.getElementById("pTitle").closest(".card");
+  pCard.style.display = "none";
+
+  document.querySelectorAll("button").forEach(function(b) {
+    if (b.textContent.includes("পণ্য যোগ") && b.id !== "finalAddBtn") b.remove();
+  });
+
+  var btn = document.createElement("button");
+  btn.id = "finalAddBtn";
+  btn.textContent = "পণ্য যোগ করুন";
+  btn.style.cssText = "display:block !important;width:auto !important;font-size:14px !important;line-height:1.2 !important;padding:7px 12px !important;margin:0 0 10px auto !important;background:#e53935 !important;color:#fff !important;border:none !important;border-radius:8px !important;white-space:nowrap !important";
+  btn.onclick = function() {
+    pCard.style.display = pCard.style.display === "none" ? "" : "none";
+    if (pCard.style.display === "") pCard.scrollIntoView({behavior:"smooth"});
+  };
+
+  var listBox = document.getElementById("productList");
+  listBox.parentNode.insertBefore(btn, listBox);
+
+  window.drawProducts = function() {
+    var box = document.getElementById("productList");
+    if (!box) return;
+    var admin = localStorage.getItem("isAdmin") === "1";
+    box.innerHTML = myProducts.length ? myProducts.map(function(p, i) {
+      return `<div class="entry"><b>${p.title}</b><br><span class="price">৳ ${p.price}</span><br>${p.area || ""}<br><a href="tel:${p.phone}">📞 ${p.phone}</a>` +
+      (admin ? `<br><button class="small" onclick="editProduct(${i})">এডিট</button> <button class="small" onclick="delProduct(${i})">ডিলিট</button>` : "") + `</div>`;
+    }).join("") : "এখনো পণ্য যোগ হয় নাই";
+  };
+  window.delProduct = async function(i) {
+    if (!confirm("পণ্যটা মুইছা ফেলবা?")) return;
+    if (myProducts[i] && myProducts[i].id) await db.collection("products").doc(myProducts[i].id).delete();
+  };
+  window.editProduct = async function(i) {
+    var p = myProducts[i]; if (!p) return;
+    pCard.style.display = "";
+    document.getElementById("pTitle").value = p.title;
+    document.getElementById("pPrice").value = p.price;
+    document.getElementById("pPhone").value = p.phone;
+    document.getElementById("pArea").value = p.area || "";
+    if (p.id) await db.collection("products").doc(p.id).delete();
+    pCard.scrollIntoView({behavior:"smooth"});
+  };
+  drawProducts();
+})();
+        </script></body></html>
