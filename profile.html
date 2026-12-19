@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>আমার প্রোফাইল</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f2f7f2}
+.header{background:#0a7a42;color:#fff;padding:20px;text-align:center}
+.card{background:#fff;margin:20px;padding:25px;border-radius:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.avatar{font-size:70px}
+h2{margin:10px 0 5px}
+p{color:#555;font-size:16px}
+.btn{display:block;margin:12px 0;padding:13px;border-radius:25px;text-decoration:none;font-weight:bold}
+.home{background:#0a7a42;color:#fff}
+.logout{background:#fff;color:#d32f2f;border:1px solid #d32f2f}
+</style>
+</head>
+<body>
+<div class="header"><h1>👤 আমার প্রোফাইল</h1></div>
+<div class="card">
+<div class="avatar">👤</div>
+<h2 id="name">...</h2>
+<p id="mobile"></p>
+<a class="btn home" href="index.html">🏠 হোমপেজে যান</a>
+<a class="btn logout" href="#" onclick="logout();return false;">🚪 লগআউট করুন</a>
+</div>
+<script>
+let u=null;
+try{u=JSON.parse(localStorage.getItem('currentUser')||localStorage.getItem('loggedInUser')||localStorage.getItem('user')||'null')}catch(e){}
+if(!u){location.href='login.html'}
+else{
+document.getElementById('name').textContent=u.name||u.username||'ব্যবহারকারী';
+document.getElementById('mobile').textContent='📱 '+(u.mobile||u.phone||'');
+}
+function logout(){
+localStorage.removeItem('currentUser');
+localStorage.removeItem('loggedInUser');
+localStorage.removeItem('user');
+location.href='index.html';
+}
+</script>
+</body>
+</html>
