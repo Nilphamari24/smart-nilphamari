@@ -3,44 +3,39 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>আমার প্রোফাইল</title>
+<title>লগইন - স্মার্ট নীলফামারী</title>
 <style>
-body{margin:0;font-family:Arial,sans-serif;background:#f2f7f2}
-.header{background:#0a7a42;color:#fff;padding:20px;text-align:center}
-.card{background:#fff;margin:20px;padding:25px;border-radius:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.avatar{font-size:70px}
-h2{margin:10px 0 5px}
-p{color:#555;font-size:16px}
-.btn{display:block;margin:12px 0;padding:13px;border-radius:25px;text-decoration:none;font-weight:bold}
-.home{background:#0a7a42;color:#fff}
-.logout{background:#fff;color:#d32f2f;border:1px solid #d32f2f}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0f766e;min-height:100vh;display:flex;justify-content:center;align-items:center;font-family:Arial}
+.box{background:#fff;width:90%;max-width:400px;padding:28px 25px;border-radius:20px}
+h1{color:#0f766e;font-size:28px;text-align:center}
+p{color:#555;text-align:center;margin:8px 0 25px}
+input{width:100%;padding:15px;margin-bottom:15px;border:1px solid #ccc;border-radius:12px;font-size:16px}
+.green{width:100%;padding:15px;border:none;border-radius:12px;background:#0f766e;color:white;font-size:17px;font-weight:bold}
+.blue{width:100%;padding:15px;border:none;border-radius:12px;background:#1877f2;color:white;font-size:17px;font-weight:bold;margin-top:15px}
 </style>
 </head>
 <body>
-<div class="header"><h1>👤 আমার প্রোফাইল</h1></div>
-<div class="card">
-<div class="avatar">👤</div>
-<h2 id="name">...</h2>
-<p id="mobile"></p>
-<a class="btn home" href="index.html">🏠 হোমপেজে যান</a>
-<a class="btn logout" href="#" onclick="logout();return false;">🚪 লগআউট করুন</a>
+<div class="box">
+<h1>স্মার্ট নীলফামারী</h1>
+<p>আপনার অ্যাকাউন্টে লগইন করুন</p>
+<input id="email" placeholder="Email">
+<input id="password" type="password" placeholder="পাসওয়ার্ড">
+<button class="green" onclick="login()">লগইন করুন</button>
+<button class="blue" onclick="window.location.href='register.html'">নতুন অ্যাকাউন্ট খুলুন</button>
 </div>
-<script>let n=localStorage.getItem('user_name');if(n)localStorage.setItem('currentUser',JSON.stringify({name:n,mobile:localStorage.getItem('user_email')}));else localStorage.removeItem('currentUser')</script>
 <script>
-let u=null;
-try{u=JSON.parse(localStorage.getItem('currentUser')||localStorage.getItem('loggedInUser')||localStorage.getItem('user')||'null')}catch(e){}
-if(!u){location.href='login.html'}
-else{
-document.getElementById('name').textContent=u.name||u.username||'ব্যবহারকারী';
-document.getElementById('mobile').textContent='📱 '+(u.mobile||u.phone||'');
+function login(){
+let email=document.getElementById('email').value.trim();
+let pass=document.getElementById('password').value;
+if(email==localStorage.getItem('user_email') && pass==localStorage.getItem('user_pass')){
+localStorage.setItem('logged_in','1');
+localStorage.setItem('currentUser',JSON.stringify({name:localStorage.getItem('user_name'),mobile:email}));
+alert('লগইন হয়েছে!');
+window.location.href='index.html';
+}else{
+alert('Email বা পাসওয়ার্ড ভুল। আগে নতুন অ্যাকাউন্ট খুলুন।');
 }
-function logout(){
-localStorage.removeItem('currentUser');
-localStorage.removeItem('loggedInUser');
-localStorage.removeItem('user');
-localStorage.removeItem('user_name');
-localStorage.removeItem('user_email');
-location.href='index.html';
 }
 </script>
 </body>
