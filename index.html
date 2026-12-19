@@ -7,9 +7,9 @@
 <style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#eef6f3;padding-bottom:76px}
-header{background:linear-gradient(135deg,#064e3b,#0d9488);color:#fff;padding:22px 16px;border-radius:0 0 24px 24px}
+header{background:linear-gradient(135deg,#064e3b,#0d9488);color:#fff;padding:20px 16px;border-radius:0 0 24px 24px}
 header h1{margin:0;font-size:26px}
-header p{margin:6px 0 14px;opacity:.9}
+header p{margin:6px 0 12px;opacity:.92}
 .search{width:100%;padding:13px;border:0;border-radius:14px;font-size:16px}
 main{padding:14px}
 .card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
@@ -19,14 +19,28 @@ main{padding:14px}
 h2{font-size:18px;margin:4px 0 14px}
 button{background:#059669;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-size:16px;cursor:pointer;margin:4px 0}
 button.gray{background:#e5e7eb;color:#111;width:100%;text-align:left}
+button.small{padding:7px 12px;font-size:14px}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
 .entry{border-bottom:1px solid #eee;padding:10px 0}
 .entry a{color:#059669;font-weight:bold;text-decoration:none}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;box-shadow:0 -2px 12px #0002;font-size:13px;text-align:center}
+.price{color:#b45309;font-weight:bold;font-size:18px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;box-shadow:0 -2px 12px #0002;font-size:13px;text-align:center;z-index:9}
 nav div{cursor:pointer}
 .hidden{display:none}
 .avatar{width:76px;height:76px;border-radius:50%;background:#059669;color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto}
 .center{text-align:center}
+.banner{height:150px;border-radius:20px;color:#fff;padding:22px;margin-bottom:12px;display:flex;flex-direction:column;justify-content:flex-end}
+.banner h2{font-size:24px;margin:0}
+.banner p{margin:4px 0 0}
+.dots{text-align:center;margin-bottom:12px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#bbb;margin:0 3px}
+.dot.on{background:#059669;width:20px;border-radius:6px}
+.notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:10px 12px;margin-bottom:14px;overflow:hidden;white-space:nowrap}
+.notice span{display:inline-block;animation:move 14s linear infinite}
+@keyframes move{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.big div{border-radius:18px;padding:18px;color:#fff;cursor:pointer}
+.big b{font-size:17px}
 </style>
 </head>
 <body>
@@ -43,11 +57,23 @@ nav div{cursor:pointer}
 <div class="card" style="margin-top:14px"><h2 id="listTitle"></h2><div id="list"></div></div>
 </main>
 
+<main id="bazaarPage" class="hidden">
+<div class="card">
+<h2>🛒 বাজারে পণ্য যোগ করুন</h2>
+<input id="pTitle" placeholder="পণ্যের নাম (যেমন: দেশি মুরগি)">
+<input id="pPrice" placeholder="দাম (টাকা)" type="number">
+<input id="pPhone" placeholder="আপনার ফোন নম্বর">
+<input id="pArea" placeholder="এলাকা">
+<button onclick="saveProduct()">পণ্য যোগ করুন</button>
+</div>
+<div class="card"><h2>বিক্রির পণ্য</h2><div id="productList"></div></div>
+</main>
+
 <main id="profilePage" class="hidden">
 <div class="card center">
 <div class="avatar">👤</div>
 <h2 id="pName" style="margin-top:10px">অতিথি</h2>
-<p>🪙 <b id="pCoins">0</b> কয়েন</p>
+<p>🪙 <b id="pCoins">০</b> কয়েন</p>
 <input id="nameInput" placeholder="আপনার নাম লিখুন">
 <button onclick="saveName()">নাম সেভ করুন</button>
 </div>
@@ -55,6 +81,7 @@ nav div{cursor:pointer}
 <h2>আমার মেনু</h2>
 <button class="gray" onclick="attendance()">📅 দৈনিক হাজিরা (+১০ কয়েন)</button>
 <button class="gray" onclick="startQuiz()">🧠 আজকের কুইজ খেলুন</button>
+<button class="gray" onclick="showBazaar()">🛒 আমার পণ্য বিক্রি করুন</button>
 <button class="gray" onclick="openAdmin()">🔐 অ্যাডমিন প্যানেল</button>
 </div>
 </main>
@@ -70,8 +97,8 @@ nav div{cursor:pointer}
 <h2>তথ্য যোগ করুন</h2>
 <select id="cat"></select>
 <input id="name" placeholder="নাম">
-<input id="phone" placeholder="ফোন নম্বর">
-<input id="area" placeholder="এলাকা">
+<input id="phone" placeholder="ফোন নম্বর / তথ্য">
+<input id="area" placeholder="এলাকা / বিবরণ">
 <button onclick="saveEntry()">সেভ করুন</button>
 </div>
 <div class="card"><h2>যোগ করা তথ্য</h2><div id="adminList"></div></div>
@@ -80,113 +107,17 @@ nav div{cursor:pointer}
 <nav>
 <div onclick="showHome()">🏠<br>হোম</div>
 <div onclick="showHome()">🧰<br>সেবা</div>
-<div onclick="openCat('বাজার ও কেনাবেচা')">🛒<br>বাজার</div>
+<div onclick="showBazaar()">🛒<br>বাজার</div>
 <div onclick="showProfile()">🪙<br>কয়েন</div>
 <div onclick="showProfile()">👤<br>প্রোফাইল</div>
 </nav>
 
 <script>
+const banners=[
+{t:"নীলসাগর",s:"নীলফামারীর বিখ্যাত দর্শনীয় স্থান",c:"linear-gradient(135deg,#0369a1,#22d3ee)"},
+{t:"উত্তরা ইপিজেড",s:"হাজারো মানুষের কর্মসংস্থান",c:"linear-gradient(135deg,#7c2d12,#f59e0b)"},
+{t:"সৈয়দপুর রেলওয়ে",s:"ট্রেনের সূচি জানুন এক ক্লিকে",c:"linear-gradient(135deg,#064e3b,#34d399)"}
+];
 const sections={
 "দ্রুত সেবা":[["🚆","ট্রেন সূচি"],["🚌","বাস সূচি"],["🚐","গাড়ি ভাড়া"],["🌦️","আবহাওয়া"]],
-"জরুরি সেবা ও স্বাস্থ্য":[["🩸","রক্ত খুঁজুন"],["👨‍⚕️","ডাক্তার"],["🏥","হাসপাতাল"],["🚑","অ্যাম্বুলেন্স"],["🚒","ফায়ার সার্ভিস"],["👮","থানা ও পুলিশ"],["💊","ফার্মেসী"],["☎️","জরুরি ৯৯৯"]],
-"শিক্ষা ও কুইজ":[["🏫","শিক্ষা প্রতিষ্ঠান"],["📋","রেজাল্ট"],["🎓","বৃত্তি"],["📚","লাইব্রেরি"],["🧠","কুইজ"],["👩‍🏫","টিউশন"]],
-"নাগরিক সেবা":[["🏛️","সরকারি অফিস"],["🏘️","ইউনিয়ন ও পৌরসভা"],["🛍️","বাজার দর"],["📢","নোটিশ"],["💼","চাকরি"],["🔧","মিস্ত্রি"],["📞","হেল্পলাইন"],["✍️","অভিযোগ"]],
-"যাতায়াত":[["🎫","ট্রেন টিকিট"],["🚌","বাস টিকিট"],["🚐","গাড়ি ভাড়া"],["📦","কুরিয়ার"],["🏨","হোটেল"],["🍛","খাবার"]],
-"বাজার ও কেনাবেচা":[["🛒","বাজার ও কেনাবেচা"],["🏪","দোকান"],["🌾","কৃষি পণ্য"],["🐄","গরু ছাগল"]],
-"ধর্মীয় ও অন্যান্য":[["🕌","নামাজ ও কিবলা"],["📜","কাজী অফিস"],["🤲","দোয়া"],["⚽","খেলাধুলা"],["🎭","সংস্কৃতি"],["📰","সংবাদ"]]
-};
-const quiz=[
-{q:"নীলফামারী কোন বিভাগে?",o:["রংপুর","ঢাকা","খুলনা","সিলেট"],a:0},
-{q:"নীলফামারীর বিখ্যাত ইপিজেডের নাম কী?",o:["মংলা","উত্তরা","আদমজী","কর্ণফুলী"],a:1},
-{q:"নীলফামারীতে কয়টি উপজেলা আছে?",o:["৪টি","৫টি","৬টি","৮টি"],a:2},
-{q:"সৈয়দপুর কোন জেলায়?",o:["রংপুর","দিনাজপুর","নীলফামারী","কুড়িগ্রাম"],a:2},
-{q:"বাংলাদেশের জাতীয় ফল কোনটি?",o:["আম","কাঁঠাল","লিচু","কলা"],a:1}
-];
-const cats=[...new Set(Object.values(sections).flat().map(x=>x[1]))];
-let entries=JSON.parse(localStorage.getItem("entries")||"[]");
-let qi=0,score=0;
-const $=id=>document.getElementById(id);
-function coins(){return +localStorage.getItem("coins")||0}
-function addCoins(n){localStorage.setItem("coins",coins()+n)}
-function greet(){let h=new Date().getHours();let n=localStorage.getItem("myName")||"";$("greet").textContent=(h<12?"শুভ সকাল":h<18?"শুভ বিকাল":"শুভ রাত্রি")+(n?", "+n:"")+" · 🪙 "+coins()+" কয়েন"}
-function renderHome(){
- greet();
- let html=`<div class="card"><h2>দৈনিক হাজিরা</h2><p>প্রতিদিন হাজিরা দিলে +১০ কয়েন</p><button onclick="attendance()">হাজিরা দিন</button></div>`;
- for(let s in sections){
-  html+=`<div class="card"><h2>${s}</h2><div class="grid">`;
-  for(let [icon,name] of sections[s]) html+=`<div class="item" onclick="openCat('${name}')"><div class="icon">${icon}</div>${name}</div>`;
-  html+="</div></div>";
- }
- $("home").innerHTML=html;
-}
-function attendance(){
- let today=new Date().toDateString();
- if(localStorage.getItem("att")==today)return alert("আজকের হাজিরা দেওয়া হয়ে গেছে");
- localStorage.setItem("att",today);addCoins(10);
- alert("+১০ কয়েন পাইছেন");showHome();
-}
-function hideAll(){["home","listPage","adminPage","profilePage","quizPage"].forEach(i=>$(i).classList.add("hidden"))}
-function showHome(){hideAll();$("home").classList.remove("hidden");renderHome();scrollTo(0,0)}
-function showProfile(){
- hideAll();$("profilePage").classList.remove("hidden");
- $("pName").textContent=localStorage.getItem("myName")||"অতিথি";
- $("pCoins").textContent=coins();greet();scrollTo(0,0);
-}
-function saveName(){
- if(!$("nameInput").value)return alert("নাম লিখুন");
- localStorage.setItem("myName",$("nameInput").value);
- alert("নাম সেভ হয়ে গেছে");showProfile();
-}
-function startQuiz(){
- if(localStorage.getItem("quizDay")==new Date().toDateString())return alert("আজকের কুইজ খেলা হয়ে গেছে, কাল আবার খেলুন");
- qi=0;score=0;hideAll();$("quizPage").classList.remove("hidden");showQ();
-}
-function showQ(){
- $("qTitle").textContent="প্রশ্ন "+(qi+1)+" / "+quiz.length;
- $("qText").textContent=quiz[qi].q;
- $("qOpts").innerHTML=quiz[qi].o.map((o,i)=>`<button class="gray" onclick="answer(${i})">${o}</button>`).join("");
-}
-function answer(i){
- if(i==quiz[qi].a){score++;alert("ঠিক উত্তর! +৫ কয়েন")}else alert("ভুল উত্তর");
- qi++;
- if(qi<quiz.length)showQ();
- else{
-  localStorage.setItem("quizDay",new Date().toDateString());
-  addCoins(score*5);
-  alert("কুইজ শেষ! "+score+"টা ঠিক, পাইছেন "+(score*5)+" কয়েন");
-  showProfile();
- }
-}
-function openCat(cat){
- if(cat=="কুইজ")return startQuiz();
- hideAll();$("listPage").classList.remove("hidden");$("listTitle").textContent=cat;
- let list=entries.filter(e=>e.cat==cat);
- $("list").innerHTML=list.length?list.map(e=>`<div class="entry"><b>${e.name}</b><br>${e.area}<br><a href="tel:${e.phone}">📞 ${e.phone}</a></div>`).join(""):"তথ্য শীঘ্রই আসছে";
- scrollTo(0,0);
-}
-function openAdmin(){
- if(prompt("অ্যাডমিন পাসওয়ার্ড দিন")!="1234")return alert("পাসওয়ার্ড ভুল");
- hideAll();$("adminPage").classList.remove("hidden");
- $("cat").innerHTML=cats.map(c=>`<option>${c}</option>`).join("");
- renderAdmin();
-}
-function saveEntry(){
- if(!$("name").value||!$("phone").value)return alert("নাম আর ফোন নম্বর দিন");
- entries.push({cat:$("cat").value,name:$("name").value,phone:$("phone").value,area:$("area").value});
- localStorage.setItem("entries",JSON.stringify(entries));
- $("name").value=$("phone").value=$("area").value="";
- alert("সেভ হয়ে গেছে");renderAdmin();
-}
-function delEntry(i){entries.splice(i,1);localStorage.setItem("entries",JSON.stringify(entries));renderAdmin()}
-function renderAdmin(){
- $("adminList").innerHTML=entries.length?entries.map((e,i)=>`<div class="entry"><b>${e.name}</b> (${e.cat})<br>${e.phone} · ${e.area} <button onclick="delEntry(${i})">ডিলিট</button></div>`).join(""):"এখনো তথ্য যোগ হয় নাই";
-}
-$("search").oninput=e=>{
- let q=e.target.value.trim();if(!q)return renderHome();
- let found=cats.filter(c=>c.includes(q));
- $("home").innerHTML=`<div class="card"><h2>খোঁজার ফলাফল</h2><div class="grid">${found.map(c=>`<div class="item" onclick="openCat('${c}')"><div class="icon">🔎</div>${c}</div>`).join("")||"কিছু পাওয়া যায় নাই"}</div></div>`;
-};
-renderHome();
-</script>
-</body>
-</html>
+"জরুরি সেবা ও স্বাস্থ্য":[["🩸","রক্ত খুঁজুন"],["👨‍⚕️","ডাক্তার"],["🏥","হাসপাতাল"],["🚑","অ্যাম্বুলেন্স"],["🚒","ফায়ার সার্ভিস"],["👮
