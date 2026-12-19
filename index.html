@@ -303,4 +303,12 @@ window.editEntry = async function(i) {
   };
   drawProducts();
 })();
-        </script></body></html>
+        </script><script>
+(function() {
+  var pCard = document.getElementById("pTitle").closest(".card");
+  var saveBtn = document.createElement("button");
+  saveBtn.textContent = "যোগ করুন";
+  saveBtn.onclick = function() { saveProduct(); };
+  pCard.appendChild(saveBtn);
+})();
+                                                        </script></body></html>
