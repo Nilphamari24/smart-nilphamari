@@ -311,4 +311,62 @@ window.editEntry = async function(i) {
   saveBtn.onclick = function() { saveProduct(); };
   pCard.appendChild(saveBtn);
 })();
+        </script>,  <script>
+(function() {
+  var cats = ["খাদ্য","ইলেকট্রনিক্স","খেলাধুলা","পোশাক","কৃষি","অন্যান্য"];
+  window.currentCat = "সব";
+
+  var sel = document.createElement("select");
+  sel.id = "pCat";
+  sel.innerHTML = cats.map(function(c){ return `<option>${c}</option>`; }).join("");
+  var titleEl = document.getElementById("pTitle");
+  titleEl.parentNode.insertBefore(sel, titleEl.nextSibling);
+
+  var bar = document.createElement("div");
+  bar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px";
+  ["সব"].concat(cats).forEach(function(c) {
+    var b = document.createElement("button");
+    b.textContent = c;
+    b.dataset.cat = c;
+    b.style.cssText = "width:auto !important;font-size:13px !important;padding:6px 12px !important;border-radius:20px !important;border:1px solid #ccc !important;background:#fff !important;color:#333 !important";
+    b.onclick = function() { window.currentCat = c; drawProducts(); };
+    bar.appendChild(b);
+  });
+  var listBox = document.getElementById("productList");
+  listBox.parentNode.insertBefore(bar, listBox);
+
+  window.saveProduct = async function() {
+    var title = document.getElementById("pTitle").value.trim();
+    var price = document.getElementById("pPrice").value.trim();
+    var phone = document.getElementById("pPhone").value.trim();
+    var area = document.getElementById("pArea").value.trim();
+    if (!title || !price || !phone) { alert("পণ্যের নাম, দাম আর মোবাইল নম্বর দাও"); return; }
+    await db.collection("products").add({title:title, price:price, phone:phone, area:area, cat:sel.value, time:Date.now()});
+    document.getElementById("pTitle").value = "";
+    document.getElementById("pPrice").value = "";
+    alert("পণ্য যোগ হইছে");
+  };
+
+  window.drawProducts = function() {
+    bar.querySelectorAll("button").forEach(function(b) {
+      var on = b.dataset.cat === window.currentCat;
+      b.style.background = on ? "#e53935" : "#fff";
+      b.style.color = on ? "#fff" : "#333";
+    });
+    var box = document.getElementById("productList");
+    var admin = localStorage.getItem("isAdmin") === "1";
+    var items = myProducts.map(function(p,i){ return {p:p,i:i}; })
+      .filter(function(x){ return window.currentCat === "সব" || (x.p.cat || "খাদ্য") === window.currentCat; });
+    box.innerHTML = items.length ? items.map(function(x) {
+      var p = x.p;
+      return `<div class="entry"><b>${p.title}</b> <span style="background:#eee;border-radius:10px;padding:2px 8px;font-size:12px">${p.cat || "খাদ্য"}</span><br><span class="price">৳ ${p.price}</span><br>${p.area || ""}<br><a href="tel:${p.phone}">📞 ${p.phone}</a>` +
+      (admin ? `<br><button class="small" onclick="editProduct(${x.i})">এডিট</button> <button class="small" onclick="delProduct(${x.i})">ডিলিট</button>` : "") + `</div>`;
+    }).join("") : "এই ক্যাটাগরিতে এখনো পণ্য নাই";
+  };
+  drawProducts();
+})();
+        </script>      
+
+         
+         
                                                         </script></body></html>
