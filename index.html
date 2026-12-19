@@ -2,156 +2,129 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>স্মার্ট নীলফামারী</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Nilphamari</title>
 <style>
-*{box-sizing:border-box;font-family:Hind Siliguri,Arial,sans-serif}
-body{margin:0;background:#f2f7f2}
-.header{background:#0a7a42;color:#fff;padding:18px;text-align:center;border-radius:0 0 20px 20px}
-.header h1{margin:0;font-size:22px}
-.header p{margin:5px 0 0;font-size:13px;opacity:.9}
-.search{margin:12px;background:#fff;padding:12px;border-radius:12px;display:flex;gap:8px}
-.search input{flex:1;border:none;outline:none;font-size:15px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 90px}
-.card{background:#fff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer}
-.card span{font-size:32px}
-.card b{display:block;margin-top:8px;font-size:15px}
-.card small{color:#666;font-size:12px}
-.page{display:none;padding:0 12px 90px}
-.page.active{display:block}
-.item{background:#fff;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 2px 6px rgba(0,0,0,.05)}
-.item h3{margin:0 0 4px;font-size:16px}
-.item p{margin:2px 0;color:#555;font-size:13px}
-.btn{display:inline-block;background:#0a7a42;color:#fff;padding:9px 14px;border-radius:20px;text-decoration:none;font-size:13px;margin-top:8px;margin-right:6px}
-.btn2{background:#fff;color:#0a7a42;border:1px solid #0a7a42}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ddd}
-.nav button{border:none;background:none;font-size:12px;cursor:pointer}
-.nav button.active{color:#0a7a42;font-weight:bold}
-.back{background:#eee;border:none;padding:8px 12px;border-radius:20px;margin:12px 0;cursor:pointer}
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#eef6f3;padding-bottom:76px}
+header{background:linear-gradient(135deg,#064e3b,#0d9488);color:#fff;padding:22px 16px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:26px}
+header p{margin:6px 0 14px;opacity:.9}
+.search{width:100%;padding:13px;border:0;border-radius:14px;font-size:16px}
+main{padding:14px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center}
+.item{cursor:pointer;font-size:13px}
+.icon{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:26px}
+h2{font-size:18px;margin:4px 0 14px}
+button{background:#059669;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-size:16px;cursor:pointer}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.entry{border-bottom:1px solid #eee;padding:10px 0}
+.entry a{color:#059669;font-weight:bold;text-decoration:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;box-shadow:0 -2px 12px #0002;font-size:13px;text-align:center}
+nav div{cursor:pointer}
+.hidden{display:none}
 </style>
 </head>
 <body>
+<header>
+<h1>Smart Nilphamari</h1>
+<p id="greet">নীলফামারীর সব সেবা এক জায়গায়</p>
+<input class="search" id="search" placeholder="সেবা খুঁজুন...">
+</header>
 
-<div class="header">
-<h1>🌿 স্মার্ট নীলফামারী</h1>
-  <a href="login.html" style="display:inline-block;margin-top:10px;background:white;color:#0a7a42;padding:8px 20px;border-radius:20px;text-decoration:none;font-weight:bold;">🔐 লগইন করুন</a>
-<p>আপনার জেলা, আপনার হাতের মুঠোয়</p>
-</div><div style="background:#d32f2f;color:#fff;padding:8px;font-weight:bold"><marquee>🇧🇩 মহান বিজয় দিবস উপলক্ষে সকলকে বিজয় দিবসের শুভেচ্ছা - স্মার্ট নীলফামারীর পক্ষ থেকে 🇧🇩</marquee></div>
+<main id="home"></main>
 
-<!-- HOME -->
-<div id="home" class="page active">
-<div class="search">🔍 <input placeholder="হাসপাতাল, ডাক্তার, স্কুল খুঁজুন..."></div>
-<div class="grid">
-<div class="card" onclick="show('upazila')"><span>🏛️</span><b>উপজেলা ও ইউনিয়ন</b><small>৬টি উপজেলা</small></div>
-<div class="card" onclick="show('chairman')"><span>👥</span><b>চেয়ারম্যান ও মেম্বার</b><small>জনপ্রতিনিধি</small></div>
-<div class="card" onclick="show('hospital')"><span>🏥</span><b>হাসপাতাল ও ক্লিনিক</b><small>২৪ জন বিশেষজ্ঞ</small></div>
-<div class="card" onclick="show('school')"><span>🎓</span><b>স্কুল ও কলেজ</b><small>১২৫টি প্রতিষ্ঠান</small></div>
-<div class="card" onclick="show('office')"><span>🏢</span><b>সরকারি অফিস</b><small>সকল দপ্তর</small></div>
-<div class="card" onclick="show('transport')"><span>🚌</span><b>বাস ও ট্রেন</b><small>সময়সূচি</small></div>
-</div>
-<div style="padding:0 12px"><div class="item"><h3>📢 জরুরি নাম্বার</h3><p>জাতীয় জরুরি: ৯৯৯ | অ্যাম্বুলেন্স: ০১৭১১-১২৩৪৫৬</p><a class="btn" href="tel:999">৯৯৯-এ কল করুন</a></div></div>
-</div>
+<main id="listPage" class="hidden">
+<button onclick="showHome()">← ফিরে যান</button>
+<div class="card" style="margin-top:14px"><h2 id="listTitle"></h2><div id="list"></div></div>
+</main>
 
-<!-- HOSPITAL -->
-<div id="hospital" class="page">
-<button class="back" onclick="show('home')">← ফিরে যান</button>
-<h2>🏥 হাসপাতাল ও ক্লিনিক</h2>
-<div class="item"><h3>নীলফামারী আধুনিক সদর হাসপাতাল</h3><p>সরকারি • ২৪ ঘণ্টা খোলা • ১২ জন বিশেষজ্ঞ</p><a class="btn" href="tel:01711123456">📞 কল করুন</a><a class="btn btn2" onclick="show('doctor')">ডাক্তার দেখুন →</a></div>
-<div class="item"><h3>সৈয়দপুর ১০০ শয্যা হাসপাতাল</h3><p>সরকারি • ২৪ ঘণ্টা খোলা • ৮ জন বিশেষজ্ঞ</p><a class="btn" href="tel:01711123457">📞 কল করুন</a></div>
-<div class="item"><h3>নীলফামারী ডায়াবেটিক ও জেনারেল হাসপাতাল</h3><p>বেসরকারি • সকাল ৯টা - রাত ৯টা</p><a class="btn" href="tel:01711123458">📞 কল করুন</a></div>
-<div class="item"><h3>ডোমার উপজেলা স্বাস্থ্য কমপ্লেক্স</h3><p>সরকারি • ২৪ ঘণ্টা খোলা</p><a class="btn" href="tel:01711123459">📞 কল করুন</a></div>
-<div class="item"><h3>জলঢাকা উপজেলা স্বাস্থ্য কমপ্লেক্স</h3><p>সরকারি • ২৪ ঘণ্টা খোলা</p><a class="btn" href="tel:01711123460">📞 কল করুন</a></div>
+<main id="adminPage" class="hidden">
+<button onclick="showHome()">← ফিরে যান</button>
+<div class="card" style="margin-top:14px">
+<h2>তথ্য যোগ করুন</h2>
+<select id="cat"></select>
+<input id="name" placeholder="নাম">
+<input id="phone" placeholder="ফোন নম্বর">
+<input id="area" placeholder="এলাকা">
+<button onclick="saveEntry()">সেভ করুন</button>
 </div>
+<div class="card"><h2>যোগ করা তথ্য</h2><div id="adminList"></div></div>
+</main>
 
-<!-- DOCTOR -->
-<div id="doctor" class="page">
-<button class="back" onclick="show('hospital')">← ফিরে যান</button>
-<h2>👨‍⚕️ ডাক্তার ও সিরিয়াল</h2>
-<div class="item"><h3>ডা. মো. রফিকুল ইসলাম</h3><p>মেডিসিন বিশেষজ্ঞ • এমবিবিএস, এফসিপিএস</p><p>⏰ বিকাল ৪টা - রাত ৮টা | 💰 ভিজিট ৪০০ টাকা</p><a class="btn" href="tel:01711123456">📞 সিরিয়াল নিন</a></div>
-<div class="item"><h3>ডা. নাসরিন আক্তার</h3><p>গাইনী ও প্রসূতি বিশেষজ্ঞ • এমবিবিএস, ডিজিও</p><p>⏰ সকাল ১০টা - দুপুর ২টা | 💰 ভিজিট ৫০০ টাকা</p><a class="btn" href="tel:01711123457">📞 সিরিয়াল নিন</a></div>
-<div class="item"><h3>ডা. মো. শাহজাহান আলী</h3><p>শিশু বিশেষজ্ঞ • এমবিবিএস, ডিসিএইচ</p><p>⏰ বিকাল ৩টা - সন্ধ্যা ৭টা | 💰 ভিজিট ৩০০ টাকা</p><a class="btn" href="tel:01711123458">📞 সিরিয়াল নিন</a></div>
-</div>
-
-<!-- UPAZILA -->
-<div id="upazila" class="page">
-<button class="back" onclick="show('home')">← ফিরে যান</button>
-<h2>🏛️ উপজেলা ও ইউনিয়ন</h2>
-<div class="item"><h3>নীলফামারী সদর</h3><p>১৫টি ইউনিয়ন • জনসংখ্যা ৪,৫২,০০০</p><a class="btn" href="tel:01711123461">📞 উপজেলা অফিসে কল</a></div>
-<div class="item"><h3>সৈয়দপুর</h3><p>৫টি ইউনিয়ন • জনসংখ্যা ২,৬৪,০০০</p><a class="btn" href="tel:01711123462">📞 কল করুন</a></div>
-<div class="item"><h3>ডোমার</h3><p>১০টি ইউনিয়ন • জনসংখ্যা ২,৮৯,০০০</p><a class="btn" href="tel:01711123463">📞 কল করুন</a></div>
-<div class="item"><h3>ডিমলা</h3><p>১০টি ইউনিয়ন • জনসংখ্যা ৩,১২,০০০</p><a class="btn" href="tel:01711123464">📞 কল করুন</a></div>
-<div class="item"><h3>জলঢাকা</h3><p>১১টি ইউনিয়ন • জনসংখ্যা ৩,৪৫,০০০</p><a class="btn" href="tel:01711123465">📞 কল করুন</a></div>
-<div class="item"><h3>কিশোরগঞ্জ</h3><p>৯টি ইউনিয়ন • জনসংখ্যা ২,৯৮,০০০</p><a class="btn" href="tel:01711123466">📞 কল করুন</a></div>
-</div>
-
-<!-- CHAIRMAN -->
-<div id="chairman" class="page">
-<button class="back" onclick="show('home')">← ফিরে যান</button>
-<h2>👥 চেয়ারম্যান ও মেম্বার</h2>
-<div class="item"><h3>মো. আব্দুল মালেক</h3><p>চেয়ারম্যান • কুন্দপুকুর ইউনিয়ন</p><p>⏰ সকাল ৯টা - বিকাল ৫টা</p><a class="btn" href="tel:01711123467">📞 কল করুন</a></div>
-<div class="item"><h3>মো. রবিউল ইসলাম</h3><p>চেয়ারম্যান • সোনারায় ইউনিয়ন</p><a class="btn" href="tel:01711123468">📞 কল করুন</a></div>
-<div class="item"><h3>মো. শফিকুল ইসলাম</h3><p>মেম্বার • ৩ নং ওয়ার্ড</p><a class="btn" href="tel:01711123469">📞 কল করুন</a></div>
-</div>
-
-<!-- SCHOOL -->
-<div id="school" class="page">
-<button class="back" onclick="show('home')">← ফিরে যান</button>
-<h2>🎓 স্কুল ও কলেজ</h2>
-<div class="item"><h3>নীলফামারী সরকারি কলেজ</h3><p>EIIN: 123456 • প্রতিষ্ঠিত ১৯৫৮ • ৩,২০০+ শিক্ষার্থী</p><a class="btn" href="tel:01711123470">📞 কল করুন</a></div>
-<div class="item"><h3>নীলফামারী সরকারি উচ্চ বিদ্যালয়</h3><p>EIIN: 123457 • প্রতিষ্ঠিত ১৮৮২ • ১,৮০০+ শিক্ষার্থী</p><a class="btn" href="tel:01711123471">📞 কল করুন</a></div>
-<div class="item"><h3>সৈয়দপুর সরকারি বিজ্ঞান কলেজ</h3><p>EIIN: 123458 • ১,২০০+ শিক্ষার্থী</p><a class="btn" href="tel:01711123472">📞 কল করুন</a></div>
-</div>
-
-<!-- OFFICE -->
-<div id="office" class="page">
-<button class="back" onclick="show('home')">← ফিরে যান</button>
-<h2>🏢 সরকারি অফিস</h2>
-<div class="item"><h3>জেলা প্রশাসকের কার্যালয় (ডিসি অফিস)</h3><p>সকাল ৯টা - বিকাল ৫টা • রবি - বৃহস্পতি</p><a class="btn" href="tel:055123456">📞 কল করুন</a></div>
-<div class="item"><h3>পুলিশ সুপারের কার্যালয় (এসপি অফিস)</h3><p>২৪ ঘণ্টা খোলা • জরুরি: ৯৯৯</p><a class="btn" href="tel:999">📞 কল করুন</a></div>
-<div class="item"><h3>ফায়ার সার্ভিস ও সিভিল ডিফেন্স</h3><p>২৪ ঘণ্টা • জরুরি: ৯৯৯</p><a class="btn" href="tel:999">📞 কল করুন</a></div>
-<div class="item"><h3>বিদ্যুৎ অফিস (পল্লী বিদ্যুৎ)</h3><p>সকাল ৯টা - বিকাল ৫টা • অভিযোগ: ১৬৮৯৯</p><a class="btn" href="tel:16899">📞 কল করুন</a></div>
-</div>
-
-<!-- TRANSPORT -->
-<div id="transport" class="page">
-<button class="back" onclick="show('home')">← ফিরে যান</button>
-<h2>🚌 বাস ও ট্রেন সময়সূচি</h2>
-<div class="item"><h3>🚆 নীলসাগর এক্সপ্রেস</h3><p>চিলাহাটি → ঢাকা • ছাড়ে: রাত ৮:০০ • পৌঁছে: ভোর ৫:৩০</p><p>💰 শোভন চেয়ার: ৪৯৫ টাকা</p></div>
-<div class="item"><h3>🚆 চিলাহাটি এক্সপ্রেস</h3><p>চিলাহাটি → ঢাকা • ছাড়ে: বিকাল ৫:০০</p><p>💰 শোভন চেয়ার: ৪৯৫ টাকা</p></div>
-<div class="item"><h3>🚆 বরেন্দ্র এক্সপ্রেস</h3><p>চিলাহাটি → রাজশাহী • ছাড়ে: সকাল ৯:০০</p></div>
-<div class="item"><h3>🚌 হানিফ পরিবহন</h3><p>নীলফামারী → ঢাকা • প্রতি ৩০ মিনিট পর পর • ভাড়া: ৭০০ টাকা</p></div>
-<div class="item"><h3>🚌 শ্যামলী পরিবহন</h3><p>নীলফামারী → ঢাকা • সকাল ৭টা - রাত ১০টা • ভাড়া: ৭৫০ টাকা</p></div>
-</div>
-
-<div class="nav">
-<button onclick="show('home')" id="n-home" class="active">🏠<br>হোম</button>
-<button onclick="show('hospital')" id="n-hospital">🏥<br>হাসপাতাল</button>
-<button onclick="show('doctor')" id="n-doctor">👨‍⚕️<br>ডাক্তার</button>
-<button onclick="show('transport')" id="n-transport">🚌<br>বাস/ট্রেন</button>
-</div>
+<nav>
+<div onclick="showHome()">🏠<br>হোম</div>
+<div onclick="showHome()">🧰<br>সেবা</div>
+<div onclick="openCat('বাজার ও কেনাবেচা')">🛒<br>বাজার</div>
+<div onclick="alert('আমার কয়েন: '+coins())">🪙<br>কয়েন</div>
+<div onclick="openAdmin()">👤<br>প্রোফাইল</div>
+</nav>
 
 <script>
-function show(id){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
-let n=document.getElementById('n-'+id); if(n) n.classList.add('active');
-window.scrollTo(0,0);
+const sections={
+"দ্রুত সেবা":[["🚆","ট্রেন সূচি"],["🚌","বাস সূচি"],["🚐","গাড়ি ভাড়া"],["🌦️","আবহাওয়া"]],
+"জরুরি সেবা ও স্বাস্থ্য":[["🩸","রক্ত খুঁজুন"],["👨‍⚕️","ডাক্তার"],["🏥","হাসপাতাল"],["🚑","অ্যাম্বুলেন্স"],["🚒","ফায়ার সার্ভিস"],["👮","থানা ও পুলিশ"],["💊","ফার্মেসী"],["☎️","জরুরি ৯৯৯"]],
+"শিক্ষা ও কুইজ":[["🏫","শিক্ষা প্রতিষ্ঠান"],["📋","রেজাল্ট"],["🎓","বৃত্তি"],["📚","লাইব্রেরি"],["🧠","কুইজ"],["👩‍🏫","টিউশন"]],
+"নাগরিক সেবা":[["🏛️","সরকারি অফিস"],["🏘️","ইউনিয়ন ও পৌরসভা"],["🛍️","বাজার দর"],["📢","নোটিশ"],["💼","চাকরি"],["🔧","মিস্ত্রি"],["📞","হেল্পলাইন"],["✍️","অভিযোগ"]],
+"যাতায়াত":[["🎫","ট্রেন টিকিট"],["🚌","বাস টিকিট"],["🚐","গাড়ি ভাড়া"],["📦","কুরিয়ার"],["🏨","হোটেল"],["🍛","খাবার"]],
+"বাজার ও কেনাবেচা":[["🛒","বাজার ও কেনাবেচা"],["🏪","দোকান"],["🌾","কৃষি পণ্য"],["🐄","গরু ছাগল"]],
+"ধর্মীয় ও অন্যান্য":[["🕌","নামাজ ও কিবলা"],["📜","কাজী অফিস"],["🤲","দোয়া"],["⚽","খেলাধুলা"],["🎭","সংস্কৃতি"],["📰","সংবাদ"]]
+};
+const cats=[...new Set(Object.values(sections).flat().map(x=>x[1]))];
+let entries=JSON.parse(localStorage.getItem("entries")||"[]");
+const $=id=>document.getElementById(id);
+
+function coins(){return +localStorage.getItem("coins")||0}
+function greet(){let h=new Date().getHours();$("greet").textContent=(h<12?"শুভ সকাল":h<18?"শুভ বিকাল":"শুভ রাত্রি")+", নীলফামারী · 🪙 "+coins()+" কয়েন"}
+function renderHome(){
+ greet();
+ let html=`<div class="card"><h2>দৈনিক হাজিরা</h2><p>প্রতিদিন হাজিরা দিলে +১০ কয়েন</p><button onclick="attendance()">হাজিরা দিন</button></div>`;
+ for(let s in sections){
+  html+=`<div class="card"><h2>${s}</h2><div class="grid">`;
+  for(let [icon,name] of sections[s]) html+=`<div class="item" onclick="openCat('${name}')"><div class="icon">${icon}</div>${name}</div>`;
+  html+="</div></div>";
+ }
+ $("home").innerHTML=html;
 }
+function attendance(){
+ let today=new Date().toDateString();
+ if(localStorage.getItem("att")==today)return alert("আজকের হাজিরা দেওয়া হয়ে গেছে");
+ localStorage.setItem("att",today);
+ localStorage.setItem("coins",coins()+10);
+ alert("+১০ কয়েন পাইছেন");renderHome();
+}
+function hideAll(){["home","listPage","adminPage"].forEach(i=>$(i).classList.add("hidden"))}
+function showHome(){hideAll();$("home").classList.remove("hidden");renderHome();scrollTo(0,0)}
+function openCat(cat){
+ hideAll();$("listPage").classList.remove("hidden");$("listTitle").textContent=cat;
+ let list=entries.filter(e=>e.cat==cat);
+ $("list").innerHTML=list.length?list.map(e=>`<div class="entry"><b>${e.name}</b><br>${e.area}<br><a href="tel:${e.phone}">📞 ${e.phone}</a></div>`).join(""):"তথ্য শীঘ্রই আসছে";
+ scrollTo(0,0);
+}
+function openAdmin(){
+ if(prompt("অ্যাডমিন পাসওয়ার্ড দিন")!="1234")return alert("পাসওয়ার্ড ভুল");
+ hideAll();$("adminPage").classList.remove("hidden");
+ $("cat").innerHTML=cats.map(c=>`<option>${c}</option>`).join("");
+ renderAdmin();
+}
+function saveEntry(){
+ if(!$("name").value||!$("phone").value)return alert("নাম আর ফোন নম্বর দিন");
+ entries.push({cat:$("cat").value,name:$("name").value,phone:$("phone").value,area:$("area").value});
+ localStorage.setItem("entries",JSON.stringify(entries));
+ $("name").value=$("phone").value=$("area").value="";
+ alert("সেভ হয়ে গেছে");renderAdmin();
+}
+function delEntry(i){entries.splice(i,1);localStorage.setItem("entries",JSON.stringify(entries));renderAdmin()}
+function renderAdmin(){
+ $("adminList").innerHTML=entries.length?entries.map((e,i)=>`<div class="entry"><b>${e.name}</b> (${e.cat})<br>${e.phone} · ${e.area} <button onclick="delEntry(${i})">ডিলিট</button></div>`).join(""):"এখনো তথ্য যোগ হয় নাই";
+}
+$("search").oninput=e=>{
+ let q=e.target.value.trim();if(!q)return renderHome();
+ let found=cats.filter(c=>c.includes(q));
+ $("home").innerHTML=`<div class="card"><h2>খোঁজার ফলাফল</h2><div class="grid">${found.map(c=>`<div class="item" onclick="openCat('${c}')"><div class="icon">🔎</div>${c}</div>`).join("")||"কিছু পাওয়া যায় নাই"}</div></div>`;
+};
+renderHome();
 </script>
-  <script>
-let userName=localStorage.getItem('user_name');
-if(userName){
-let btn=document.querySelector('a[href="login.html"]');
-btn.textContent='👋 '+userName;
-btn.href='profile.html';
-/*btn.onclick=function(){
-if(confirm('লগআউট করবা?')){
-localStorage.removeItem('user_name');
-location.reload();
-}
-};*/
-}
-  </script>
 </body>
-  </html>
+</html>
