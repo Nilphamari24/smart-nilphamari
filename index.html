@@ -1,192 +1,195 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Smart Nilphamari</title>
-<style>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart Nilphamari</title><style>
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#eef6f3;padding-bottom:76px}
-header{background:linear-gradient(135deg,#064e3b,#0d9488);color:#fff;padding:22px 16px;border-radius:0 0 24px 24px}
-header h1{margin:0;font-size:26px}
-header p{margin:6px 0 14px;opacity:.9}
+header{background:linear-gradient(135deg,#064e3b,#0d9488);color:#fff;padding:20px 16px;border-radius:0 0 24px 24px}
+header h1{margin:0;font-size:26px}header p{margin:6px 0 12px}
 .search{width:100%;padding:13px;border:0;border-radius:14px;font-size:16px}
-main{padding:14px}
-.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
+main{padding:14px}.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px #0001}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center}
-.item{cursor:pointer;font-size:13px}
-.icon{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:26px}
+.item{cursor:pointer;font-size:13px}.icon{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:26px}
 h2{font-size:18px;margin:4px 0 14px}
-button{background:#059669;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-size:16px;cursor:pointer;margin:4px 0}
+button{background:#059669;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-size:16px;margin:4px 0}
 button.gray{background:#e5e7eb;color:#111;width:100%;text-align:left}
+button.small{padding:7px 12px;font-size:14px}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
-.entry{border-bottom:1px solid #eee;padding:10px 0}
-.entry a{color:#059669;font-weight:bold;text-decoration:none}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;box-shadow:0 -2px 12px #0002;font-size:13px;text-align:center}
-nav div{cursor:pointer}
-.hidden{display:none}
+.entry{border-bottom:1px solid #eee;padding:10px 0}.entry a{color:#059669;font-weight:bold;text-decoration:none}
+.price{color:#b45309;font-weight:bold;font-size:18px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0;box-shadow:0 -2px 12px #0002;font-size:13px;text-align:center;z-index:9}
+.hidden{display:none}.center{text-align:center}
 .avatar{width:76px;height:76px;border-radius:50%;background:#059669;color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center;margin:0 auto}
-.center{text-align:center}
-</style>
-</head>
-<body>
-<header>
-<h1>Smart Nilphamari</h1>
-<p id="greet">নীলফামারীর সব সেবা এক জায়গায়</p>
-<input class="search" id="search" placeholder="সেবা খুঁজুন...">
-</header>
-
+.banner{height:150px;border-radius:20px;color:#fff;padding:22px;margin-bottom:12px;display:flex;flex-direction:column;justify-content:flex-end}
+.banner h2{font-size:24px;margin:0}.banner p{margin:4px 0 0}
+.notice{background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:10px 12px;margin-bottom:14px;overflow:hidden;white-space:nowrap}
+.notice span{display:inline-block;animation:move 14s linear infinite}
+@keyframes move{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.big div{border-radius:18px;padding:18px;color:#fff;cursor:pointer}
+.weather{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.weather b{font-size:30px}
+</style></head><body>
+<header><h1>Smart Nilphamari</h1><p id="greet">নীলফামারীর সব সেবা এক জায়গায়</p>
+<input class="search" id="search" placeholder="সেবা খুঁজুন..."></header>
 <main id="home"></main>
-
-<main id="listPage" class="hidden">
-<button onclick="showHome()">← ফিরে যান</button>
-<div class="card" style="margin-top:14px"><h2 id="listTitle"></h2><div id="list"></div></div>
-</main>
-
-<main id="profilePage" class="hidden">
-<div class="card center">
-<div class="avatar">👤</div>
-<h2 id="pName" style="margin-top:10px">অতিথি</h2>
-<p>🪙 <b id="pCoins">0</b> কয়েন</p>
-<input id="nameInput" placeholder="আপনার নাম লিখুন">
-<button onclick="saveName()">নাম সেভ করুন</button>
-</div>
-<div class="card">
-<h2>আমার মেনু</h2>
+<main id="listPage" class="hidden"><button onclick="showHome()">← ফিরে যান</button>
+<div class="card" style="margin-top:14px"><h2 id="listTitle"></h2><div id="list"></div></div></main>
+<main id="bazaarPage" class="hidden"><div class="card"><h2>🛒 বাজারে পণ্য যোগ করুন</h2>
+<input id="pTitle" placeholder="পণ্যের নাম"><input id="pPrice" placeholder="দাম (টাকা)" type="number">
+<input id="pPhone" placeholder="আপনার ফোন নম্বর"><input id="pArea" placeholder="এলাকা">
+<button onclick="saveProduct()">পণ্য যোগ করুন</button></div>
+<div class="card"><h2>বিক্রির পণ্য</h2><div id="productList"></div></div></main>
+<main id="profilePage" class="hidden"><div class="card center"><div class="avatar">👤</div>
+<h2 id="pName" style="margin-top:10px">অতিথি</h2><p>🪙 <b id="pCoins">০</b> কয়েন · <span id="pLevel"></span></p>
+<input id="nameInput" placeholder="আপনার নাম লিখুন"><button onclick="saveName()">নাম সেভ করুন</button></div>
+<div class="card"><h2>আমার মেনু</h2>
 <button class="gray" onclick="attendance()">📅 দৈনিক হাজিরা (+১০ কয়েন)</button>
 <button class="gray" onclick="startQuiz()">🧠 আজকের কুইজ খেলুন</button>
-<button class="gray" onclick="openAdmin()">🔐 অ্যাডমিন প্যানেল</button>
-</div>
-</main>
-
-<main id="quizPage" class="hidden">
-<button onclick="showProfile()">← ফিরে যান</button>
-<div class="card" style="margin-top:14px"><h2 id="qTitle"></h2><p id="qText"></p><div id="qOpts"></div></div>
-</main>
-
-<main id="adminPage" class="hidden">
-<button onclick="showProfile()">← ফিরে যান</button>
-<div class="card" style="margin-top:14px">
-<h2>তথ্য যোগ করুন</h2>
-<select id="cat"></select>
-<input id="name" placeholder="নাম">
-<input id="phone" placeholder="ফোন নম্বর">
-<input id="area" placeholder="এলাকা">
-<button onclick="saveEntry()">সেভ করুন</button>
-</div>
-<div class="card"><h2>যোগ করা তথ্য</h2><div id="adminList"></div></div>
-</main>
-
-<nav>
-<div onclick="showHome()">🏠<br>হোম</div>
-<div onclick="showHome()">🧰<br>সেবা</div>
-<div onclick="openCat('বাজার ও কেনাবেচা')">🛒<br>বাজার</div>
-<div onclick="showProfile()">🪙<br>কয়েন</div>
-<div onclick="showProfile()">👤<br>প্রোফাইল</div>
-</nav>
-
+<button class="gray" onclick="showBazaar()">🛒 আমার পণ্য বিক্রি করুন</button>
+<button class="gray" onclick="shareApp()">📤 বন্ধুদের শেয়ার করুন</button>
+<button class="gray" onclick="openAdmin()">🔐 অ্যাডমিন প্যানেল</button></div></main>
+<main id="quizPage" class="hidden"><button onclick="showProfile()">← ফিরে যান</button>
+<div class="card" style="margin-top:14px"><h2 id="qTitle"></h2><p id="qText"></p><div id="qOpts"></div></div></main>
+<main id="adminPage" class="hidden"><button onclick="showProfile()">← ফিরে যান</button>
+<div class="card" style="margin-top:14px"><h2>📢 নোটিশ বদলান</h2>
+<input id="noticeInput" placeholder="নতুন নোটিশ লিখুন"><button onclick="saveNotice()">নোটিশ সেভ করুন</button></div>
+<div class="card"><h2>তথ্য যোগ করুন</h2><select id="cat"></select>
+<input id="name" placeholder="নাম"><input id="phone" placeholder="ফোন নম্বর / তথ্য">
+<input id="area" placeholder="এলাকা / বিবরণ"><button onclick="saveEntry()">সেভ করুন</button></div>
+<div class="card"><h2>যোগ করা তথ্য</h2><div id="adminList"></div></div></main>
+<nav><div onclick="showHome()">🏠<br>হোম</div><div onclick="showHome()">🧰<br>সেবা</div>
+<div onclick="showBazaar()">🛒<br>বাজার</div><div onclick="showProfile()">🪙<br>কয়েন</div>
+<div onclick="showProfile()">👤<br>প্রোফাইল</div></nav>
 <script>
+const banners=[
+{t:"নীলসাগর",s:"নীলফামারীর বিখ্যাত দর্শনীয় স্থান",c:"linear-gradient(135deg,#0369a1,#22d3ee)"},
+{t:"উত্তরা ইপিজেড",s:"হাজারো মানুষের কর্মসংস্থান",c:"linear-gradient(135deg,#7c2d12,#f59e0b)"},
+{t:"সৈয়দপুর রেলওয়ে",s:"ট্রেনের সূচি জানুন এক ক্লিকে",c:"linear-gradient(135deg,#064e3b,#34d399)"}];
 const sections={
 "দ্রুত সেবা":[["🚆","ট্রেন সূচি"],["🚌","বাস সূচি"],["🚐","গাড়ি ভাড়া"],["🌦️","আবহাওয়া"]],
-"জরুরি সেবা ও স্বাস্থ্য":[["🩸","রক্ত খুঁজুন"],["👨‍⚕️","ডাক্তার"],["🏥","হাসপাতাল"],["🚑","অ্যাম্বুলেন্স"],["🚒","ফায়ার সার্ভিস"],["👮","থানা ও পুলিশ"],["💊","ফার্মেসী"],["☎️","জরুরি ৯৯৯"]],
+"জরুরি সেবা ও স্বাস্থ্য":[["🩸","রক্ত খুঁজুন"],["👨‍⚕️","ডাক্তার"],["🏥","হাসপাতাল"],["🚑","অ্যাম্বুলেন্স"],["🚒","ফায়ার সার্ভিস"],["👮","থানা ও পুলিশ"],["💊","ফার্মেসী"],["☎️","জরুরি নম্বর"]],
 "শিক্ষা ও কুইজ":[["🏫","শিক্ষা প্রতিষ্ঠান"],["📋","রেজাল্ট"],["🎓","বৃত্তি"],["📚","লাইব্রেরি"],["🧠","কুইজ"],["👩‍🏫","টিউশন"]],
 "নাগরিক সেবা":[["🏛️","সরকারি অফিস"],["🏘️","ইউনিয়ন ও পৌরসভা"],["🛍️","বাজার দর"],["📢","নোটিশ"],["💼","চাকরি"],["🔧","মিস্ত্রি"],["📞","হেল্পলাইন"],["✍️","অভিযোগ"]],
 "যাতায়াত":[["🎫","ট্রেন টিকিট"],["🚌","বাস টিকিট"],["🚐","গাড়ি ভাড়া"],["📦","কুরিয়ার"],["🏨","হোটেল"],["🍛","খাবার"]],
 "বাজার ও কেনাবেচা":[["🛒","বাজার ও কেনাবেচা"],["🏪","দোকান"],["🌾","কৃষি পণ্য"],["🐄","গরু ছাগল"]],
-"ধর্মীয় ও অন্যান্য":[["🕌","নামাজ ও কিবলা"],["📜","কাজী অফিস"],["🤲","দোয়া"],["⚽","খেলাধুলা"],["🎭","সংস্কৃতি"],["📰","সংবাদ"]]
-};
+"ধর্মীয় ও অন্যান্য":[["🕌","নামাজ ও কিবলা"],["📜","কাজী অফিস"],["🤲","দোয়া"],["⚽","খেলাধুলা"],["🎭","সংস্কৃতি"],["📰","সংবাদ"]]};
+const emergency=[
+{name:"জাতীয় জরুরি সেবা",phone:"999",area:"পুলিশ, ফায়ার, অ্যাম্বুলেন্স"},
+{name:"সরকারি তথ্য সেবা",phone:"333",area:"সব সরকারি তথ্য"},
+{name:"স্বাস্থ্য বাতায়ন",phone:"16263",area:"ডাক্তারের পরামর্শ"},
+{name:"নারী ও শিশু নির্যাতন",phone:"109",area:"সাহায্যের জন্য"},
+{name:"শিশু সহায়তা",phone:"1098",area:"শিশুদের জন্য"},
+{name:"দুর্নীতি দমন কমিশন",phone:"106",area:"অভিযোগ জানান"}];
 const quiz=[
 {q:"নীলফামারী কোন বিভাগে?",o:["রংপুর","ঢাকা","খুলনা","সিলেট"],a:0},
 {q:"নীলফামারীর বিখ্যাত ইপিজেডের নাম কী?",o:["মংলা","উত্তরা","আদমজী","কর্ণফুলী"],a:1},
 {q:"নীলফামারীতে কয়টি উপজেলা আছে?",o:["৪টি","৫টি","৬টি","৮টি"],a:2},
 {q:"সৈয়দপুর কোন জেলায়?",o:["রংপুর","দিনাজপুর","নীলফামারী","কুড়িগ্রাম"],a:2},
-{q:"বাংলাদেশের জাতীয় ফল কোনটি?",o:["আম","কাঁঠাল","লিচু","কলা"],a:1}
-];
-const cats=[...new Set(Object.values(sections).flat().map(x=>x[1]))];
+{q:"বাংলাদেশের জাতীয় ফল কোনটি?",o:["আম","কাঁঠাল","লিচু","কলা"],a:1}];
+ const cats=[...new Set(Object.values(sections).flat().map(x=>x[1]))];
 let entries=JSON.parse(localStorage.getItem("entries")||"[]");
-let qi=0,score=0;
+let products=JSON.parse(localStorage.getItem("products")||"[]");
+let qi=0,score=0,bi=0,timer,weatherText="আবহাওয়া লোড হচ্ছে...";
 const $=id=>document.getElementById(id);
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
 function coins(){return +localStorage.getItem("coins")||0}
 function addCoins(n){localStorage.setItem("coins",coins()+n)}
-function greet(){let h=new Date().getHours();let n=localStorage.getItem("myName")||"";$("greet").textContent=(h<12?"শুভ সকাল":h<18?"শুভ বিকাল":"শুভ রাত্রি")+(n?", "+n:"")+" · 🪙 "+coins()+" কয়েন"}
-function renderHome(){
- greet();
- let html=`<div class="card"><h2>দৈনিক হাজিরা</h2><p>প্রতিদিন হাজিরা দিলে +১০ কয়েন</p><button onclick="attendance()">হাজিরা দিন</button></div>`;
- for(let s in sections){
-  html+=`<div class="card"><h2>${s}</h2><div class="grid">`;
-  for(let [icon,name] of sections[s]) html+=`<div class="item" onclick="openCat('${name}')"><div class="icon">${icon}</div>${name}</div>`;
-  html+="</div></div>";
- }
- $("home").innerHTML=html;
-}
-function attendance(){
- let today=new Date().toDateString();
- if(localStorage.getItem("att")==today)return alert("আজকের হাজিরা দেওয়া হয়ে গেছে");
- localStorage.setItem("att",today);addCoins(10);
- alert("+১০ কয়েন পাইছেন");showHome();
-}
-function hideAll(){["home","listPage","adminPage","profilePage","quizPage"].forEach(i=>$(i).classList.add("hidden"))}
+function greet(){let h=new Date().getHours(),n=localStorage.getItem("myName")||"";
+let g=h<5?"শুভ রাত্রি":h<12?"শুভ সকাল":h<16?"শুভ দুপুর":h<19?"শুভ বিকাল":"শুভ রাত্রি";
+$("greet").textContent=g+(n?", "+n:"")+" · 🪙 "+bn(coins())+" কয়েন"}
+async function loadWeather(){try{
+let r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=25.93&longitude=88.85&current=temperature_2m,relative_humidity_2m,weather_code&timezone=Asia%2FDhaka");
+let c=(await r.json()).current;
+let sky=c.weather_code==0?"☀️ পরিষ্কার আকাশ":c.weather_code<4?"⛅ মেঘলা":c.weather_code<70?"🌧️ বৃষ্টি":"🌦️ আবহাওয়া বদলাচ্ছে";
+weatherText=`<b>${bn(Math.round(c.temperature_2m))}°C</b> ${sky}<br>নীলফামারী · আর্দ্রতা ${bn(c.relative_humidity_2m)}%`;
+}catch(e){weatherText="আবহাওয়া এখন পাওয়া যাচ্ছে না"}
+let w=$("weatherBox");if(w)w.innerHTML=weatherText}
+function renderHome(){greet();let b=banners[bi];
+let notice=localStorage.getItem("notice")||"স্মার্ট নীলফামারীতে স্বাগতম · প্রতিদিন হাজিরা দিয়ে কয়েন জিতুন · জরুরি প্রয়োজনে ৯৯৯ এ কল করুন";
+let html=`<div class="banner" style="background:${b.c}"><h2>${b.t}</h2><p>${b.s}</p></div>
+<div class="notice">📢 <span>${notice}</span></div>
+<div class="weather" id="weatherBox">${weatherText}</div>
+<div class="big">
+<div style="background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="openCat('চাকরি')"><b>💼 চাকরি ও মিস্ত্রি</b><p>কাজ খুঁজুন, কাজ দিন</p></div>
+<div style="background:linear-gradient(135deg,#065f46,#10b981)" onclick="openCat('প্রবাসী টাকার রেট')"><b>💱 প্রবাসী টাকার রেট</b><p>আজকের রেমিট্যান্স রেট</p></div></div>
+<div class="card"><h2>দৈনিক হাজিরা</h2><p>প্রতিদিন হাজিরা দিলে +১০ কয়েন</p><button onclick="attendance()">হাজিরা দিন</button></div>`;
+for(let s in sections){html+=`<div class="card"><h2>${s}</h2><div class="grid">`;
+for(let[icon,name]of sections[s])html+=`<div class="item" onclick="openCat('${name}')"><div class="icon">${icon}</div>${name}</div>`;
+html+="</div></div>"}
+$("home").innerHTML=html;clearInterval(timer);
+timer=setInterval(()=>{bi=(bi+1)%banners.length;if(!$("home").classList.contains("hidden")&&!$("search").value)renderHome()},3500)}
+function attendance(){let t=new Date().toDateString();
+if(localStorage.getItem("att")==t)return alert("আজকের হাজিরা দেওয়া হয়ে গেছে");
+localStorage.setItem("att",t);addCoins(10);alert("+১০ কয়েন পাইছেন");showHome()}
+function hideAll(){["home","listPage","adminPage","profilePage","quizPage","bazaarPage"].forEach(i=>$(i).classList.add("hidden"))}
 function showHome(){hideAll();$("home").classList.remove("hidden");renderHome();scrollTo(0,0)}
-function showProfile(){
- hideAll();$("profilePage").classList.remove("hidden");
- $("pName").textContent=localStorage.getItem("myName")||"অতিথি";
- $("pCoins").textContent=coins();greet();scrollTo(0,0);
-}
-function saveName(){
- if(!$("nameInput").value)return alert("নাম লিখুন");
- localStorage.setItem("myName",$("nameInput").value);
- alert("নাম সেভ হয়ে গেছে");showProfile();
-}
-function startQuiz(){
- if(localStorage.getItem("quizDay")==new Date().toDateString())return alert("আজকের কুইজ খেলা হয়ে গেছে, কাল আবার খেলুন");
- qi=0;score=0;hideAll();$("quizPage").classList.remove("hidden");showQ();
-}
-function showQ(){
- $("qTitle").textContent="প্রশ্ন "+(qi+1)+" / "+quiz.length;
- $("qText").textContent=quiz[qi].q;
- $("qOpts").innerHTML=quiz[qi].o.map((o,i)=>`<button class="gray" onclick="answer(${i})">${o}</button>`).join("");
-}
-function answer(i){
- if(i==quiz[qi].a){score++;alert("ঠিক উত্তর! +৫ কয়েন")}else alert("ভুল উত্তর");
- qi++;
- if(qi<quiz.length)showQ();
- else{
-  localStorage.setItem("quizDay",new Date().toDateString());
-  addCoins(score*5);
-  alert("কুইজ শেষ! "+score+"টা ঠিক, পাইছেন "+(score*5)+" কয়েন");
-  showProfile();
- }
-}
+function showProfile(){hideAll();$("profilePage").classList.remove("hidden");
+$("pName").textContent=localStorage.getItem("myName")||"অতিথি";$("pCoins").textContent=bn(coins());
+$("pLevel").textContent=coins()>=500?"🏆 গোল্ড মেম্বার":coins()>=200?"🥈 সিলভার মেম্বার":coins()>=50?"🥉 ব্রোঞ্জ মেম্বার":"🌱 নতুন মেম্বার";
+greet();scrollTo(0,0)}
+function saveName(){if(!$("nameInput").value)return alert("নাম লিখুন");
+localStorage.setItem("myName",$("nameInput").value);alert("নাম সেভ হয়ে গেছে");showProfile()}
+function shareApp(){let text="Smart Nilphamari - নীলফামারীর সব সেবা এক জায়গায়: https://nilphamari24.github.io/smart-nilphamari/";
+if(navigator.share)navigator.share({title:"Smart Nilphamari",text});
+else{navigator.clipboard.writeText(text);alert("লিংক কপি হয়ে গেছে")}}
+function showBazaar(){hideAll();$("bazaarPage").classList.remove("hidden");renderProducts();scrollTo(0,0)}
+function saveProduct(){if(!$("pTitle").value||!$("pPrice").value||!$("pPhone").value)return alert("পণ্যের নাম, দাম আর ফোন নম্বর দিন");
+products.unshift({title:$("pTitle").value,price:$("pPrice").value,phone:$("pPhone").value,area:$("pArea").value});
+localStorage.setItem("products",JSON.stringify(products));
+$("pTitle").value=$("pPrice").value=$("pPhone").value=$("pArea").value="";
+alert("পণ্য যোগ হয়ে গেছে");renderProducts()}
+function delProduct(i){products.splice(i,1);localStorage.setItem("products",JSON.stringify(products));renderProducts()}
+function renderProducts(){$("productList").innerHTML=products.length?products.map((p,i)=>`<div class="entry"><b>${p.title}</b><br><span class="price">৳ ${bn(p.price)}</span><br>${p.area}<br><a href="tel:${p.phone}">📞 ${bn(p.phone)}</a> <button class="small" onclick="delProduct(${i})">ডিলিট</button></div>`).join(""):"এখনো কোনো পণ্য নাই"}
+function startQuiz(){if(localStorage.getItem("quizDay")==new Date().toDateString())return alert("আজকের কুইজ খেলা হয়ে গেছে");
+qi=0;score=0;hideAll();$("quizPage").classList.remove("hidden");showQ()}
+function showQ(){$("qTitle").textContent="প্রশ্ন "+bn(qi+1)+" / "+bn(quiz.length);
+$("qText").textContent=quiz[qi].q;
+$("qOpts").innerHTML=quiz[qi].o.map((o,i)=>`<button class="gray" onclick="answer(${i})">${o}</button>`).join("")}
+function answer(i){if(i==quiz[qi].a){score++;alert("ঠিক উত্তর!")}else alert("ভুল উত্তর");qi++;
+if(qi<quiz.length)showQ();else{localStorage.setItem("quizDay",new Date().toDateString());
+addCoins(score*5);alert("কুইজ শেষ! পাইছেন "+bn(score*5)+" কয়েন");showProfile()}}
+async function showRates(){hideAll();$("listPage").classList.remove("hidden");
+$("listTitle").textContent="প্রবাসী টাকার রেট";$("list").innerHTML="রেট লোড হচ্ছে...";
+try{let d=await(await fetch("https://open.er-api.com/v6/latest/BDT")).json();
+const names={USD:"🇺🇸 আমেরিকান ডলার",SAR:"🇸🇦 সৌদি রিয়াল",AED:"🇦🇪 দুবাই দিরহাম",MYR:"🇲🇾 মালয়েশিয়ান রিঙ্গিত",KWD:"🇰🇼 কুয়েতি দিনার",QAR:"🇶🇦 কাতারি রিয়াল",GBP:"🇬🇧 ব্রিটিশ পাউন্ড",EUR:"🇪🇺 ইউরো"};
+$("list").innerHTML=Object.keys(names).map(k=>`<div class="entry"><b>${names[k]}</b><br><span class="price">১ = ৳ ${bn((1/d.rates[k]).toFixed(2))}</span></div>`).join("");
+}catch(e){$("list").innerHTML="রেট এখন পাওয়া যাচ্ছে না"}}
+async function showNamaz(){hideAll();$("listPage").classList.remove("hidden");
+$("listTitle").textContent="নামাজ ও কিবলা";$("list").innerHTML="সময় লোড হচ্ছে...";
+try{let t=(await(await fetch("https://api.aladhan.com/v1/timings?latitude=25.93&longitude=88.85&method=1")).json()).data.timings;
+const names={Fajr:"ফজর",Sunrise:"সূর্যোদয়",Dhuhr:"যোহর",Asr:"আসর",Maghrib:"মাগরিব",Isha:"এশা"};
+$("list").innerHTML=Object.keys(names).map(k=>`<div class="entry"><b>${names[k]}</b> · <span class="price">${bn(t[k])}</span></div>`).join("")+"<p>কিবলা পশ্চিম দিকে সামান্য উত্তরে</p>";
+}catch(e){$("list").innerHTML="নামাজের সময় এখন পাওয়া যাচ্ছে না"}}
 function openCat(cat){
- if(cat=="কুইজ")return startQuiz();
- hideAll();$("listPage").classList.remove("hidden");$("listTitle").textContent=cat;
- let list=entries.filter(e=>e.cat==cat);
- $("list").innerHTML=list.length?list.map(e=>`<div class="entry"><b>${e.name}</b><br>${e.area}<br><a href="tel:${e.phone}">📞 ${e.phone}</a></div>`).join(""):"তথ্য শীঘ্রই আসছে";
- scrollTo(0,0);
-}
-function openAdmin(){
- if(prompt("অ্যাডমিন পাসওয়ার্ড দিন")!="1234")return alert("পাসওয়ার্ড ভুল");
- hideAll();$("adminPage").classList.remove("hidden");
- $("cat").innerHTML=cats.map(c=>`<option>${c}</option>`).join("");
- renderAdmin();
-}
-function saveEntry(){
- if(!$("name").value||!$("phone").value)return alert("নাম আর ফোন নম্বর দিন");
- entries.push({cat:$("cat").value,name:$("name").value,phone:$("phone").value,area:$("area").value});
- localStorage.setItem("entries",JSON.stringify(entries));
- $("name").value=$("phone").value=$("area").value="";
- alert("সেভ হয়ে গেছে");renderAdmin();
-}
+if(cat=="কুইজ")return startQuiz();
+if(cat=="বাজার ও কেনাবেচা")return showBazaar();
+if(cat=="প্রবাসী টাকার রেট")return showRates();
+if(cat=="নামাজ ও কিবলা")return showNamaz();
+if(cat=="আবহাওয়া"){showHome();return alert(weatherText.replace(/<[^>]+>/g," "))}
+hideAll();$("listPage").classList.remove("hidden");$("listTitle").textContent=cat;
+let list=cat=="জরুরি নম্বর"?emergency:entries.filter(e=>e.cat==cat);
+$("list").innerHTML=list.length?list.map(e=>`<div class="entry"><b>${e.name}</b><br>${e.area}<br><a href="tel:${e.phone}">📞 ${bn(e.phone)}</a></div>`).join(""):(cat=="নোটিশ"?(localStorage.getItem("notice")||"নতুন নোটিশ নাই"):"তথ্য শীঘ্রই আসছে");
+scrollTo(0,0)}
+function openAdmin(){if(prompt("অ্যাডমিন পাসওয়ার্ড দিন")!="1234")return alert("পাসওয়ার্ড ভুল");
+hideAll();$("adminPage").classList.remove("hidden");
+$("cat").innerHTML=cats.map(c=>`<option>${c}</option>`).join("");renderAdmin()}
+function saveNotice(){if(!$("noticeInput").value)return alert("নোটিশ লিখুন");
+localStorage.setItem("notice",$("noticeInput").value);alert("নোটিশ সেভ হয়ে গেছে")}
+function saveEntry(){if(!$("name").value||!$("phone").value)return alert("নাম আর ফোন নম্বর দিন");
+entries.push({cat:$("cat").value,name:$("name").value,phone:$("phone").value,area:$("area").value});
+localStorage.setItem("entries",JSON.stringify(entries));
+$("name").value=$("phone").value=$("area").value="";alert("সেভ হয়ে গেছে");renderAdmin()}
+function editEntry(i){let e=entries[i];
+let name=prompt("নাম",e.name);if(name==null)return;
+let phone=prompt("ফোন নম্বর / তথ্য",e.phone);if(phone==null)return;
+let area=prompt("এলাকা / বিবরণ",e.area);if(area==null)return;
+entries[i]={cat:e.cat,name,phone,area};
+localStorage.setItem("entries",JSON.stringify(entries));alert("এডিট হয়ে গেছে");renderAdmin()}
 function delEntry(i){entries.splice(i,1);localStorage.setItem("entries",JSON.stringify(entries));renderAdmin()}
-function renderAdmin(){
- $("adminList").innerHTML=entries.length?entries.map((e,i)=>`<div class="entry"><b>${e.name}</b> (${e.cat})<br>${e.phone} · ${e.area} <button onclick="delEntry(${i})">ডিলিট</button></div>`).join(""):"এখনো তথ্য যোগ হয় নাই";
-}
-$("search").oninput=e=>{
- let q=e.target.value.trim();if(!q)return renderHome();
- let found=cats.filter(c=>c.includes(q));
- $("home").innerHTML=`<div class="card"><h2>খোঁজার ফলাফল</h2><div class="grid">${found.map(c=>`<div class="item" onclick="openCat('${c}')"><div class="icon">🔎</div>${c}</div>`).join("")||"কিছু পাওয়া যায় নাই"}</div></div>`;
-};
-renderHome();
-</script>
-</body>
-</html>
+function renderAdmin(){$("adminList").innerHTML=entries.length?entries.map((e,i)=>`<div class="entry"><b>${e.name}</b> (${e.cat})<br>${bn(e.phone)} · ${e.area}<br><button class="small" onclick="editEntry(${i})">এডিট</button> <button class="small" onclick="delEntry(${i})">ডিলিট</button></div>`).join(""):"এখনো তথ্য যোগ হয় নাই"}
+$("search").oninput=e=>{let q=e.target.value.trim();if(!q)return renderHome();
+let found=cats.filter(c=>c.includes(q));
+$("home").innerHTML=`<div class="card"><h2>খোঁজার ফলাফল</h2><div class="grid">${found.map(c=>`<div class="item" onclick="openCat('${c}')"><div class="icon">🔎</div>${c}</div>`).join("")||"কিছু পাওয়া যায় নাই"}</div></div>`};
+renderHome();loadWeather();
+</script></body></html>
