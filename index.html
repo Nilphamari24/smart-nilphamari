@@ -546,6 +546,48 @@ setInterval(function(){
 },800);
 })();
 </script>
+ <script>
+(function(){
+var subs=["রাজমিস্ত্রি","টাইলস মিস্ত্রি","ইলেকট্রিক মিস্ত্রি","ইলেকট্রনিক মিস্ত্রি","পাইপ মিস্ত্রি","কাঠমিস্ত্রি","ওয়েল্ডিং মিস্ত্রি","রংমিস্ত্রি","ফ্রিজ এসি মিস্ত্রি","টিভি মিস্ত্রি","মোবাইল মিস্ত্রি","মোটরসাইকেল মিস্ত্রি","গাড়ি মিস্ত্রি","সাইকেল মিস্ত্রি","ঘড়ি মিস্ত্রি","জুতা মিস্ত্রি","দর্জি","অন্যান্য"];
+var curSub="সব",editingId=null,lastSig="",active=false;
+var esc=function(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+function mistris(){return entries.filter(function(e){return e.cat=="মিস্ত্রি"}).sort(function(a,b){return (a.created||a.time||0)-(b.created||b.time||0)})}
+function draw(){
+ document.querySelectorAll("#mBar button").forEach(function(b){var on=b.dataset.sub==curSub;b.style.background=on?"#e53935":"#fff";b.style.color=on?"#fff":"#333"});
+ var q=($("mSearch")?$("mSearch").value:"").trim();
+ var admin=localStorage.getItem("isAdmin")=="1";
+ var list=mistris().filter(function(e){return (curSub=="সব"||(e.sub||"অন্যান্য")==curSub)&&(!q||(e.name+" "+(e.sub||"")+" "+(e.area||"")).includes(q))});
+ $("mCount").textContent="মোট "+bn(list.length)+" জন মিস্ত্রি";
+ $("mList").innerHTML=list.length?list.map(function(e,i){
+  var idx=entries.indexOf(e);
+  var ph=String(e.phone||"").replace(/[^0-9]/g,"");
+  return '<div style="background:#f0fdf7;border:1px solid #bbf7d0;border-radius:14px;padding:13px;margin-bottom:10px">'
+  +'<span style="background:#059669;color:#fff;border-radius:50%;padding:3px 9px;font-weight:bold">'+bn(i+1)+'</span> '
+  +'<b style="font-size:17px">'+esc(e.name)+'</b> '
+  +'<span style="background:#dcfce7;border-radius:10px;padding:2px 8px;font-size:12px">'+esc(e.sub||"অন্যান্য")+'</span>'
+  +(e.area?'<div style="color:#555;margin:5px 0">📍 '+esc(e.area)+'</div>':"")
+  +'<div style="display:flex;gap:8px;margin-top:9px"><a href="tel:'+esc(e.phone)+'" style="flex:1;text-align:center;background:#059669;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold">📞 '+bn(e.phone)+'</a>'
+  +(ph.length>=11?'<a href="https://wa.me/88'+ph.slice(-11)+'" target="_blank" style="flex:1;text-align:center;background:#25d366;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold">💬 WhatsApp</a>':"")
+  +'</div>'
+  +(admin?'<div style="margin-top:8px"><button class="small" onclick="editMistri('+idx+')">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delMistri('+idx+')">🗑️ ডিলিট</button></div>':"")
+  +'</div>'}).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এই ক্যাটাগরিতে এখনো মিস্ত্রি নাই।<br>উপরে লাল বাটনে চাপ দিয়া যোগ করো।</p>';
+}
+window.setMistriSub=function(s){curSub=s;draw()};
+window.toggleMistriForm=function(){var f=$("mForm");f.style.display=f.style.display=="none"?"":"none";if(f.style.display=="")f.scrollIntoView({behavior:"smooth"})};
+window.saveMistri=async function(){
+ var name=$("mName").value.trim(),sub=$("mSub").value,area=$("mArea").value.trim(),phone=$("mPhone").value.trim();
+ if(!name||!phone)return alert("মিস্ত্রির নাম আর ফোন নম্বর দাও");
+ var data={cat:"মিস্ত্রি",name:name,sub:sub,area:area,phone:phone};
+ if(editingId){await db.collection("entries").doc(editingId).update(data);editingId=null;alert("এডিট হইছে")}
+ else{data.created=Date.now();await db.collection("entries").add(data);alert("মিস্ত্রি যোগ হইছে, এখন সবার ফোনে দেখাবে")}
+ $("mName").value=$("mArea").value=$("mPhone").value="";$("mForm").style.display="none";
+};
+window.editMistri=function(i){var e=entries[i];if(!e)return;editingId=e.id;$("mForm").style.display="";$("mName").value=e.name||"";$("mSub").value=e.sub||"অন্যান্য";$("mArea").value=e.area||"";$("mPhone").value=e.phone||"";$("mForm").scrollIntoView({behavior:"smooth"});alert("তথ্য উপরে উঠছে, ঠিক কইরা সেভ করো")};
+window.delMistri=async function(i){if(!confirm("মিস্ত্রিটা মুইছা ফেলবা?"))return;if(entries[i]&&entries[i].id)await db.collection("entries").doc(entries[i].id).delete()};
+var prevOpenCat=window.openCat;
+window.openCat=function(cat){
+ if(cat!="মিস্ত্রি"){active=false;return prevOpenCat(cat)}
+ active=true;editing
          
          
                                                         </script></body></html>
