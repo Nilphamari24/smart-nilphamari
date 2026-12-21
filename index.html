@@ -263,6 +263,30 @@ cats.push("আইনি সহায়তা");
 renderHome();
 </script>
 
+<style>
+#ticker{background:#b91c1c;color:#fff;border-radius:12px;padding:8px 10px;margin-bottom:10px;overflow:hidden;white-space:nowrap;font-size:15px;line-height:1.8}
+#ticker span{display:inline-block;padding-left:100%;animation:tick 60s linear infinite}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+</style>
+<script>
+(function(){
+var box=document.createElement("div");
+box.id="ticker";
+box.innerHTML="🔥 <span>গরম খবর লোড হইতেছে...</span>";
+var s=document.getElementById("search");
+s.parentNode.insertBefore(box,s);
+var url="https://news.google.com/rss/search?q="+encodeURIComponent("নীলফামারী OR সৈয়দপুর OR ডোমার OR ডিমলা OR জলঢাকা OR কিশোরগঞ্জ")+"&hl=bn&gl=BD&ceid=BD:bn";
+fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url))
+.then(function(r){return r.json()})
+.then(function(j){
+ if(j.status=="ok"&&j.items.length){
+  var titles=j.items.slice(0,10).map(function(it){return it.title.replace(/\s*-\s*[^-]+$/,"")});
+  if(!window._tickerText)box.innerHTML="🔥 <span>"+titles.join(" &nbsp;&nbsp;🔥&nbsp;&nbsp; ")+"</span>";
+ }
+})
+.catch(function(){});
+})();
+</script>
 <script>
 (function(){
 var box=document.getElementById("ticker");
