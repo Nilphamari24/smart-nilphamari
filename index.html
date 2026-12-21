@@ -262,3 +262,33 @@ cats.push("আইনি সহায়তা");
 [["জেলা লিগ্যাল এইড অফিস","16699","জেলা জজ আদালত ভবনের নিচতলা, সদর · বিনামূল্যে উকিল"],["সরকারি আইনি সহায়তা হেল্পলাইন","16699","টোল ফ্রি, টাকা লাগে না"],["অ্যাডভোকেট আল ফারুক আব্দুল লতিফ","16699","সভাপতি, জেলা আইনজীবী সমিতি"],["অ্যাডভোকেট আল মাসুদ চৌধুরী","16699","সাধারণ সম্পাদক ও পিপি, জেলা জজ আদালত"],["অ্যাডভোকেট আবু মো. সায়েম","16699","জিপি, জেলা জজ আদালত"],["অ্যাডভোকেট মিজানুর রহমান চৌধুরী","16699","জেলা পরিষদ প্রশাসক, ডোমার"],["অ্যাডভোকেট রাশেদুজ্জামান রাশেদ","16699","আইনজীবী সমিতি ভবন, হল রুম ৩, সদর"],["নীলফামারী জেলা আইনজীবী সমিতি","16699","জেলা জজ আদালত চত্বর, সদর"]].forEach(function(x){S("আইনি সহায়তা",x[0],x[1],x[2])});
 renderHome();
 </script>
+
+<script>
+(function(){
+var box=document.getElementById("ticker");
+function showText(t){
+ if(!box||!t)return;
+ var html="🔥 <span>"+t+" &nbsp;&nbsp;🔥&nbsp;&nbsp; "+t+"</span>";
+ if(box.innerHTML!=html)box.innerHTML=html;
+}
+db.collection("settings").doc("ticker").onSnapshot(function(doc){
+ window._tickerText=doc.exists?doc.data().text:"";
+ if(window._tickerText)showText(window._tickerText);
+ var inp=document.getElementById("tickerInput");
+ if(inp&&window._tickerText)inp.value=window._tickerText;
+});
+setInterval(function(){if(window._tickerText)showText(window._tickerText)},3000);
+var card=document.createElement("div");
+card.className="card";
+card.innerHTML="<h2>🔥 চলন্ত লেখা বদলান</h2>"
++"<input id='tickerInput' placeholder='যেমন: মহান বিজয় দিবস উপলক্ষে সকলকে শুভেচ্ছা ও অভিনন্দন'>"
++"<button onclick='saveTicker()'>চলন্ত লেখা সেভ করুন</button>"
++"<p style='color:#666'>খালি রাখলে গরম খবর চলবে</p>";
+document.getElementById("adminPage").appendChild(card);
+window.saveTicker=async function(){
+ var t=document.getElementById("tickerInput").value.trim();
+ await db.collection("settings").doc("ticker").set({text:t});
+ alert(t?"চলন্ত লেখা সেভ হইছে, এখন সবার ফোনে দেখাবে":"চলন্ত লেখা মুইছা গেছে, এখন গরম খবর চলবে");
+};
+})();
+</script>
