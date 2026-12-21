@@ -11,7 +11,7 @@ main{padding:14px}.card{background:#fff;border-radius:18px;padding:16px;margin-b
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center}
 .item{cursor:pointer;font-size:13px}.icon{width:56px;height:56px;margin:0 auto 6px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;font-size:26px}
 h2{font-size:18px;margin:4px 0 14px}
-button{background:#059669;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-size:16px;margin:4px 0}
+button{background:#059669;color:#fff;border:0;padding:12px 18px;border-radius:12px;font-size:16px;margin:4px 0;cursor:pointer}
 button.gray{background:#e5e7eb;color:#111;width:100%;text-align:left}
 button.small{padding:7px 12px;font-size:14px}
 input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px}
@@ -29,17 +29,30 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-
 .big div{border-radius:18px;padding:18px;color:#fff;cursor:pointer}
 .weather{background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
 .weather b{font-size:30px}
+.chip{width:auto;font-size:13px;padding:6px 12px;border-radius:20px;border:1px solid #ccc;background:#fff;color:#333}
+.chip.on{background:#e53935;color:#fff}
+.addbtn{display:block;width:auto;font-size:14px;padding:7px 12px;margin:0 0 10px auto;background:#e53935;border-radius:8px}
+.formbox{display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin-bottom:12px}
+.ecard{background:#f0fdf7;border:1px solid #bbf7d0;border-radius:14px;padding:13px;margin-bottom:10px}
+.callrow{display:flex;gap:8px;margin-top:9px}
+.callrow a{flex:1;text-align:center;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold}
 </style></head><body>
 <header><h1>Smart Nilphamari</h1><p id="greet">নীলফামারীর সব সেবা এক জায়গায়</p>
 <input class="search" id="search" placeholder="সেবা খুঁজুন..."></header>
 <main id="home"></main>
 <main id="listPage" class="hidden"><button onclick="showHome()">← ফিরে যান</button>
 <div class="card" style="margin-top:14px"><h2 id="listTitle"></h2><div id="list"></div></div></main>
-<main id="bazaarPage" class="hidden"><div class="card"><h2>🛒 বাজারে পণ্য যোগ করুন</h2>
-<input id="pTitle" placeholder="পণ্যের নাম"><input id="pPrice" placeholder="দাম (টাকা)" type="number">
-<input id="pPhone" placeholder="আপনার ফোন নম্বর"><input id="pArea" placeholder="এলাকা">
-<button onclick="saveProduct()">পণ্য যোগ করুন</button></div>
-<div class="card"><h2>বিক্রির পণ্য</h2><div id="productList"></div></div></main>
+<main id="bazaarPage" class="hidden"><button onclick="showHome()">← ফিরে যান</button>
+<div class="card" style="margin-top:14px"><h2>🛒 বাজার ও কেনাবেচা</h2>
+<button class="addbtn" onclick="toggleForm('pForm')">+ পণ্য যোগ করুন</button>
+<div class="formbox" id="pForm"><b>পণ্য যোগ করুন</b>
+<input id="pTitle" placeholder="পণ্যের নাম">
+<select id="pCat"><option>খাদ্য</option><option>ইলেকট্রনিক্স</option><option>খেলাধুলা</option><option>পোশাক</option><option>কৃষি</option><option>অন্যান্য</option></select>
+<input id="pPrice" placeholder="দাম (টাকা)" type="number">
+<input id="pPhone" placeholder="আপনার ফোন নম্বর" type="tel"><input id="pArea" placeholder="এলাকা">
+<button onclick="saveProduct()">যোগ করুন</button></div>
+<div id="pBar" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+<div id="productList"></div></div></main>
 <main id="profilePage" class="hidden"><div class="card center"><div class="avatar">👤</div>
 <h2 id="pName" style="margin-top:10px">অতিথি</h2><p>🪙 <b id="pCoins">০</b> কয়েন · <span id="pLevel"></span></p>
 <input id="nameInput" placeholder="আপনার নাম লিখুন"><button onclick="saveName()">নাম সেভ করুন</button></div>
@@ -61,11 +74,15 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-
 <nav><div onclick="showHome()">🏠<br>হোম</div><div onclick="showHome()">🧰<br>সেবা</div>
 <div onclick="showBazaar()">🛒<br>বাজার</div><div onclick="showProfile()">🪙<br>কয়েন</div>
 <div onclick="showProfile()">👤<br>প্রোফাইল</div></nav>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const banners=[
-{t:"নীলসাগর",s:"নীলফামারীর বিখ্যাত দর্শনীয় স্থান",c:"linear-gradient(135deg,#0369a1,#22d3ee)"},
-{t:"উত্তরা ইপিজেড",s:"হাজারো মানুষের কর্মসংস্থান",c:"linear-gradient(135deg,#7c2d12,#f59e0b)"},
-{t:"সৈয়দপুর রেলওয়ে",s:"ট্রেনের সূচি জানুন এক ক্লিকে",c:"linear-gradient(135deg,#064e3b,#34d399)"}];
+firebase.initializeApp({apiKey:"AIzaSyCYHVaAGbKnRMF41TDdCPGT0bIr6X9bknE",authDomain:"smart-nilphamari-6b77b.firebaseapp.com",projectId:"smart-nilphamari-6b77b",storageBucket:"smart-nilphamari-6b77b.firebasestorage.app",messagingSenderId:"303769752257",appId:"1:303769752257:web:57789a0cdc084aeb1cba40"});
+const db=firebase.firestore();
+const $=id=>document.getElementById(id);
+const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const banners=[{t:"নীলসাগর",s:"নীলফামারীর বিখ্যাত দর্শনীয় স্থান",c:"linear-gradient(135deg,#0369a1,#22d3ee)"},{t:"উত্তরা ইপিজেড",s:"হাজারো মানুষের কর্মসংস্থান",c:"linear-gradient(135deg,#7c2d12,#f59e0b)"},{t:"সৈয়দপুর রেলওয়ে",s:"ট্রেনের সূচি জানুন এক ক্লিকে",c:"linear-gradient(135deg,#064e3b,#34d399)"}];
 const sections={
 "দ্রুত সেবা":[["🚆","ট্রেন সূচি"],["🚌","বাস সূচি"],["🚐","গাড়ি ভাড়া"],["🌦️","আবহাওয়া"]],
 "জরুরি সেবা ও স্বাস্থ্য":[["🩸","রক্ত খুঁজুন"],["👨‍⚕️","ডাক্তার"],["🏥","হাসপাতাল"],["🚑","অ্যাম্বুলেন্স"],["🚒","ফায়ার সার্ভিস"],["👮","থানা ও পুলিশ"],["💊","ফার্মেসী"],["☎️","জরুরি নম্বর"]],
@@ -74,520 +91,168 @@ const sections={
 "যাতায়াত":[["🎫","ট্রেন টিকিট"],["🚌","বাস টিকিট"],["🚐","গাড়ি ভাড়া"],["📦","কুরিয়ার"],["🏨","হোটেল"],["🍛","খাবার"]],
 "বাজার ও কেনাবেচা":[["🛒","বাজার ও কেনাবেচা"],["🏪","দোকান"],["🌾","কৃষি পণ্য"],["🐄","গরু ছাগল"]],
 "ধর্মীয় ও অন্যান্য":[["🕌","নামাজ ও কিবলা"],["📜","কাজী অফিস"],["🤲","দোয়া"],["⚽","খেলাধুলা"],["🎭","সংস্কৃতি"],["📰","সংবাদ"]]};
-const emergency=[
-{name:"জাতীয় জরুরি সেবা",phone:"999",area:"পুলিশ, ফায়ার, অ্যাম্বুলেন্স"},
-{name:"সরকারি তথ্য সেবা",phone:"333",area:"সব সরকারি তথ্য"},
-{name:"স্বাস্থ্য বাতায়ন",phone:"16263",area:"ডাক্তারের পরামর্শ"},
-{name:"নারী ও শিশু নির্যাতন",phone:"109",area:"সাহায্যের জন্য"},
-{name:"শিশু সহায়তা",phone:"1098",area:"শিশুদের জন্য"},
-{name:"দুর্নীতি দমন কমিশন",phone:"106",area:"অভিযোগ জানান"}];
-const quiz=[
-{q:"নীলফামারী কোন বিভাগে?",o:["রংপুর","ঢাকা","খুলনা","সিলেট"],a:0},
-{q:"নীলফামারীর বিখ্যাত ইপিজেডের নাম কী?",o:["মংলা","উত্তরা","আদমজী","কর্ণফুলী"],a:1},
-{q:"নীলফামারীতে কয়টি উপজেলা আছে?",o:["৪টি","৫টি","৬টি","৮টি"],a:2},
-{q:"সৈয়দপুর কোন জেলায়?",o:["রংপুর","দিনাজপুর","নীলফামারী","কুড়িগ্রাম"],a:2},
-{q:"বাংলাদেশের জাতীয় ফল কোনটি?",o:["আম","কাঁঠাল","লিচু","কলা"],a:1}];
- const cats=[...new Set(Object.values(sections).flat().map(x=>x[1]))];
-let entries=JSON.parse(localStorage.getItem("entries")||"[]");
-let products=JSON.parse(localStorage.getItem("products")||"[]");
-let qi=0,score=0,bi=0,timer,weatherText="আবহাওয়া লোড হচ্ছে...";
-const $=id=>document.getElementById(id);
-const bn=n=>String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+const cats=[...new Set(Object.values(sections).flat().map(x=>x[1]))];
+const emergency=[["জাতীয় জরুরি সেবা","999","পুলিশ, ফায়ার, অ্যাম্বুলেন্স"],["ফায়ার সার্ভিস হটলাইন","102","আগুন লাগলে"],["সরকারি তথ্য সেবা","333","সব সরকারি তথ্য"],["স্বাস্থ্য বাতায়ন","16263","ডাক্তারের পরামর্শ"],["নারী ও শিশু নির্যাতন","109","সাহায্যের জন্য"],["শিশু সহায়তা","1098","শিশুদের জন্য"],["দুর্নীতি দমন কমিশন","106","অভিযোগ জানান"],["কৃষি কল সেন্টার","16123","কৃষি পরামর্শ"],["বিদ্যুৎ অভিযোগ","16999","বিদ্যুৎ সমস্যা"],["ভূমি সেবা","16122","জমির তথ্য"]].map(x=>({cat:"জরুরি নম্বর",name:x[0],phone:x[1],area:x[2],seed:1}));
+const quiz=[{q:"নীলফামারী কোন বিভাগে?",o:["রংপুর","ঢাকা","খুলনা","সিলেট"],a:0},{q:"নীলফামারীর বিখ্যাত ইপিজেডের নাম কী?",o:["মংলা","উত্তরা","আদমজী","কর্ণফুলী"],a:1},{q:"নীলফামারীতে কয়টি উপজেলা আছে?",o:["৪টি","৫টি","৬টি","৮টি"],a:2},{q:"সৈয়দপুর কোন জেলায়?",o:["রংপুর","দিনাজপুর","নীলফামারী","কুড়িগ্রাম"],a:2},{q:"বাংলাদেশের জাতীয় ফল কোনটি?",o:["আম","কাঁঠাল","লিচু","কলা"],a:1}];
+let SEED=[];
+function S(cat,name,phone,area){SEED.push({cat,name,phone,area,seed:1})}
+[["জেলা হাসপাতাল ব্লাড ব্যাংক","01797204753","নীলফামারী সদর"],["বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি","01811458537","রক্তের জন্য হটলাইন"],["কোয়ান্টাম স্বেচ্ছা রক্তদান","01714010869","স্বেচ্ছাসেবী সংগঠন"],["সন্ধানী","16263","মেডিকেল কলেজভিত্তিক সংগঠন"],["বাঁধন","16263","স্বেচ্ছায় রক্তদাতা সংগঠন"]].forEach(x=>S("রক্ত খুঁজুন",...x));
+[["ডা. আব্দুর রহিম","হাড় ও জয়েন্ট"],["ডা. ফাহিম কিস্তয়ার","চর্ম ও যৌনরোগ"],["ডা. মো. রাশেদুল ইসলাম","নাক কান গলা"],["ডা. মো. আসাদ আলম","মেডিসিন ও হৃদরোগ"],["ডা. মো. আসাদুজ্জামান","মেডিসিন ও স্নায়ুরোগ"],["ডা. কনক চন্দ্র রায়","মেডিসিন"],["ডা. ওবায়দা নাসনীন মুক্তা","গাইনি ও প্রসূতি"],["ডা. মো. নূরুজ্জামান মিয়া","কিডনি ও মূত্ররোগ"],["ডা. মো. মোস্তফা কামাল রউফ","মেডিসিন, ডায়াবেটিস ও স্নায়ু"]].forEach(d=>S("ডাক্তার",d[0],"01733077000",d[1]+" · এ আর হাসপাতাল, সদর"));
+S("ডাক্তার","ডা. মো. জাহিদ হাসান","01324061010","নাক কান গলা · ডোমার পপুলার হাসপাতাল");
+[["নীলফামারী জেলা হাসপাতাল (২৫০ শয্যা)","01797204753","নীলফামারী সদর"],["উপজেলা স্বাস্থ্য কমপ্লেক্স, ডিমলা","01701248728","ডিমলা"],["উপজেলা স্বাস্থ্য কমপ্লেক্স, ডোমার","01762896279","ডোমার"],["উপজেলা স্বাস্থ্য কমপ্লেক্স, সৈয়দপুর","16263","সৈয়দপুর"],["উপজেলা স্বাস্থ্য কমপ্লেক্স, জলঢাকা","16263","জলঢাকা"],["উপজেলা স্বাস্থ্য কমপ্লেক্স, কিশোরগঞ্জ","16263","কিশোরগঞ্জ"],["এ আর জেনারেল হাসপাতাল","01733077000","সদর হাসপাতাল রোড, সদর"],["ডোমার পপুলার হাসপাতাল","01324061010","বনওয়ারী মোড়, ডোমার"],["সিটি কমিউনিটি হাসপাতাল","16263","সৈয়দপুর"],["মরিয়ম আই হসপিটাল","16263","চোখের হাসপাতাল, সৈয়দপুর"],["স্বাস্থ্য বাতায়ন","16263","২৪ ঘণ্টা ডাক্তারের পরামর্শ"]].forEach(x=>S("হাসপাতাল",...x));
+[["জাতীয় জরুরি সেবা","999","সবচেয়ে তাড়াতাড়ি অ্যাম্বুলেন্স পেতে"],["জেলা হাসপাতাল অ্যাম্বুলেন্স","01797204753","নীলফামারী সদর"],["ডিমলা স্বাস্থ্য কমপ্লেক্স অ্যাম্বুলেন্স","01701248728","ডিমলা"],["ডোমার স্বাস্থ্য কমপ্লেক্স অ্যাম্বুলেন্স","01762896279","ডোমার"]].forEach(x=>S("অ্যাম্বুলেন্স",...x));
+[["নীলফামারী সদর","055161221"],["সৈয়দপুর","0552672222"],["ডোমার","102"],["ডিমলা","102"],["জলঢাকা","102"],["কিশোরগঞ্জ","102"]].forEach(f=>S("ফায়ার সার্ভিস",f[0]+" ফায়ার স্টেশন",f[1],f[0]+" উপজেলা"));
+S("ফায়ার সার্ভিস","ফায়ার সার্ভিস হটলাইন","102","আগুন লাগলে সবার আগে কল করুন");
+[["নীলফামারী সদর থানা","01713373909","নীলফামারী সদর"],["সৈয়দপুর থানা","01713373910","সৈয়দপুর"],["জলঢাকা থানা","01713373911","জলঢাকা"],["কিশোরগঞ্জ থানা","01713373912","কিশোরগঞ্জ"],["ডোমার থানা","01713373913","ওসি: ফেরদৌস আলম সরকার, ডোমার"],["ডিমলা থানা","01713373914","ডিমলা"],["পুলিশ সুপারের কার্যালয়","999","পুলিশ সুপার: মো. মেনহাজুল আলম, সদর"]].forEach(x=>S("থানা ও পুলিশ",...x));
+ const edu={"নীলফামারী সদর":["নীলফামারী মেডিকেল কলেজ","নীলফামারী সরকারি কলেজ","নীলফামারী সরকারি মহিলা কলেজ","নীলফামারী সরকারি উচ্চ বিদ্যালয়","নীলফামারী সরকারি বালিকা উচ্চ বিদ্যালয়","কালেক্টরেট পাবলিক স্কুল এন্ড কলেজ","ছমিরউদ্দিন স্কুল ও কলেজ","মশিউর রহমান ডিগ্রী কলেজ","নীলফামারী পলিটেকনিক ইনস্টিটিউট"],"সৈয়দপুর":["বাংলাদেশ সেনাবাহিনী বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়","সৈয়দপুর সরকারি কলেজ","সৈয়দপুর সরকারি বিজ্ঞান কলেজ","সৈয়দপুর সরকারি কারিগরি কলেজ","ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ"],"ডোমার":["ডোমার সরকারি কলেজ","চিলাহাটি সরকারি কলেজ","ডোমার মহিলা কলেজ","ডোমার সরকারি বালিকা উচ্চ বিদ্যালয়"],"ডিমলা":["ডিমলা সরকারি মহিলা কলেজ","জনতা ডিগ্রী কলেজ","তিস্তা কলেজ","ডিমলা ইসলামিয়া ডিগ্রী কলেজ","ছাতনাই কলেজ"],"জলঢাকা":["জলঢাকা সরকারি কলেজ","জলঢাকা মহিলা কলেজ","জলঢাকা সরকারি মডেল পাইলট উচ্চ বিদ্যালয়"],"কিশোরগঞ্জ":["কিশোরগঞ্জ সরকারি কলেজ","কিশোরগঞ্জ মহিলা কলেজ","কিশোরগঞ্জ সরকারি মডেল উচ্চ বিদ্যালয়"]};
+Object.keys(edu).forEach(up=>edu[up].forEach(n=>S("শিক্ষা প্রতিষ্ঠান",n,"333",up+" উপজেলা")));
+["জেলা প্রশাসকের কার্যালয়","পুলিশ সুপারের কার্যালয়","জেলা পরিষদ","সিভিল সার্জনের কার্যালয়","জেলা শিক্ষা অফিস","জেলা প্রাথমিক শিক্ষা অফিস","জেলা কৃষি সম্প্রসারণ অধিদপ্তর","জেলা মৎস্য অফিস","জেলা প্রাণিসম্পদ অফিস","পানি উন্নয়ন বোর্ড, নীলফামারী","সড়ক ও জনপথ বিভাগ","গণপূর্ত বিভাগ","স্থানীয় সরকার প্রকৌশল অধিদপ্তর (LGED)","জেলা সমাজসেবা কার্যালয়","জেলা নির্বাচন অফিস","জেলা খাদ্য নিয়ন্ত্রকের কার্যালয়","জেলা ত্রাণ ও পুনর্বাসন অফিস","জেলা মহিলা বিষয়ক অধিদপ্তর","জেলা যুব উন্নয়ন অধিদপ্তর","বিআরটিএ নীলফামারী","পাসপোর্ট অফিস, নীলফামারী","জেলা জজ আদালত","সার্কিট হাউস","জেলা কারাগার"].forEach(n=>S("সরকারি অফিস",n,n=="জেলা প্রশাসকের কার্যালয়"?"02589955300":n=="জেলা শিক্ষা অফিস"?"01321771530":"333","নীলফামারী সদর"));
+[["নীলফামারী সদর","333"],["সৈয়দপুর","333"],["ডোমার","01733390662"],["ডিমলা","333"],["জলঢাকা","01733390664"],["কিশোরগঞ্জ","333"]].forEach(u=>S("সরকারি অফিস","উপজেলা নির্বাহী অফিসারের কার্যালয়, "+u[0],u[1],u[0]+" উপজেলা"));
+[["নীলফামারী পৌরসভা","নীলফামারী সদর"],["সৈয়দপুর পৌরসভা","সৈয়দপুর"],["ডোমার পৌরসভা","ডোমার"],["জলঢাকা পৌরসভা","জলঢাকা"]].forEach(x=>S("ইউনিয়ন ও পৌরসভা",x[0],"333",x[1]));
+const unions={"নীলফামারী সদর (১৫টি)":["চওড়া বড়গাছা","গোড়গ্রাম","খোকশাবাড়ী","পলাশবাড়ী","টুপামারী","রামনগর","কচুকাটা","পঞ্চপুকুর","ইটাখোলা","কুন্দপুকুর","সোনারায়","সংগলশী","চড়াইখোলা","চাপড়া সরঞ্জানী","লক্ষ্মীচাপ"],"সৈয়দপুর (৫টি)":["কামারপুকুর","কাশিরাম বেলপুকুর","বাঙ্গালীপুর","বোতলাগাড়ী","খাতামধুপুর"],"ডোমার (১০টি)":["ভোগডাবুড়ী","কেতকীবাড়ী","গোমনাতি","জোড়াবাড়ী","বামুনিয়া","পাংগা মটকপুর","বোড়াগাড়ী","ডোমার সদর","সোনারায়","হরিণচড়া"],"ডিমলা (১০টি)":["পশ্চিম ছাতনাই","বালাপাড়া","ডিমলা সদর","খগা খড়িবাড়ী","গয়াবাড়ী","নাউতারা","খালিশা চাপানী","ঝুনাগাছ চাপানী","টেপা খড়িবাড়ী","পূর্ব ছাতনাই"],"জলঢাকা (১১টি)":["ডাউয়াবাড়ী","গোলমুন্ডা","বালাগ্রাম","গোলনা","ধর্মপাল","শিমুলবাড়ী","মীরগঞ্জ","কাঁঠালী","খুটামারা","শৌলমারী","কৈমারী"],"কিশোরগঞ্জ (৯টি)":["বড়ভিটা","পুটিমারী","নিতাই","বাহাগিলী","চাঁদখানা","কিশোরগঞ্জ সদর","রনচন্ডি","গাড়াগ্রাম","মাগুরা"]};
+Object.keys(unions).forEach(up=>unions[up].forEach(n=>S("ইউনিয়ন ও পৌরসভা",n+" ইউনিয়ন পরিষদ","333",up+" উপজেলা")));
+[["ট্রেন টিকিট","অনলাইনে ট্রেনের টিকিট","131","eticket.railway.gov.bd · হটলাইন ১৩১"],["ট্রেন টিকিট","নীলফামারী রেলওয়ে স্টেশন","131","নীলফামারী সদর"],["ট্রেন টিকিট","সৈয়দপুর রেলওয়ে স্টেশন","131","সৈয়দপুর"],["ট্রেন টিকিট","ডোমার রেলওয়ে স্টেশন","131","ডোমার"],["ট্রেন টিকিট","চিলাহাটি রেলওয়ে স্টেশন","131","চিলাহাটি, ডোমার"],["বাস টিকিট","নাবিল পরিবহন কাউন্টার","01712204187","নীলফামারী শহর"],["বাস টিকিট","শ্যামলী পরিবহন","333","নীলফামারী ও সৈয়দপুর কাউন্টার"],["বাস টিকিট","হানিফ পরিবহন","333","সৈয়দপুর কাউন্টার"],["বাস টিকিট","নীলফামারী বাস টার্মিনাল","333","নীলফামারী সদর"],["বাস টিকিট","সৈয়দপুর বাস টার্মিনাল","333","সৈয়দপুর"],["গাড়ি ভাড়া","সৈয়দপুর বিমানবন্দর ট্যাক্সি স্ট্যান্ড","333","বিমানবন্দর, সৈয়দপুর"],["গাড়ি ভাড়া","নীলফামারী সিএনজি ও অটো স্ট্যান্ড","333","বাস টার্মিনাল, সদর"],["কুরিয়ার","এস এ পরিবহন, সৈয়দপুর","01755512886","ডা. জিকরুল হক রোড, সৈয়দপুর"],["কুরিয়ার","সুন্দরবন কুরিয়ার, নীলফামারী","01725742543","নীলফামারী সদর"],["কুরিয়ার","সুন্দরবন কুরিয়ার হেল্পলাইন","09612003003","সকাল ৭টা - রাত ১১টা"],["কুরিয়ার","স্টেডফাস্ট কুরিয়ার","09678045045","সারা দেশে হোম ডেলিভারি"],["কুরিয়ার","পাঠাও কুরিয়ার","09610003030","সারা দেশে হোম ডেলিভারি"],["কুরিয়ার","বাংলাদেশ ডাক বিভাগ","16147","প্রধান ডাকঘর, সদর"],["হোটেল","ইকু হেরিটেজ হোটেল অ্যান্ড রিসোর্ট","01406767000","এয়ারপোর্ট রোড, সৈয়দপুর"],["হোটেল","এস আই বি এল হোটেল","01710491306","রংপুর রোড, সৈয়দপুর"],["হোটেল","দিয়াজ হোটেল অ্যান্ড রিসোর্টস","055162552","উত্তরা ইপিজেড, শাঙ্গলশী"],["হোটেল","হোটেল এ-বি আবাসিক","01713452811","থানা রোড, ডোমার"],["হোটেল","শান্তা আবাসিক হোটেল","01773994315","চিলাহাটি রোড, ডোমার বাজার"],["খাবার","তাজির উদ্দিন গ্র্যান্ড হোটেল","333","রংপুর সড়ক, সৈয়দপুর"],["খাবার","আজিমউদ্দিন হোটেল অ্যান্ড রেস্টুরেন্ট","333","সৈয়দপুর"],["খাবার","ইকু হেরিটেজ রেস্টুরেন্ট","01406767000","এয়ারপোর্ট রোড, সৈয়দপুর"],["কৃষি পণ্য","কৃষি কল সেন্টার","16123","কৃষি পরামর্শ"],["কৃষি পণ্য","জেলা কৃষি সম্প্রসারণ অধিদপ্তর","333","নীলফামারী সদর"]].forEach(x=>S(...x));
+["নীলফামারী সদর","সৈয়দপুর","ডোমার","ডিমলা","জলঢাকা","কিশোরগঞ্জ"].forEach(u=>{S("কাজী অফিস","কাজী অফিস, "+u,"333","বিবাহ নিবন্ধন");S("কৃষি পণ্য","উপজেলা কৃষি অফিস, "+u,"16123",u)});
+let entries=[],products=[],qi=0,score=0,bi=0,timer,weatherText="আবহাওয়া লোড হচ্ছে...";
+let curCat="",curSub="সব",editingId=null,editingSeed=null,pCatFilter="সব",editingProductId=null;
+function allEntries(){let m={};SEED.concat(emergency).forEach(e=>m[e.cat+"|"+e.name]=e);entries.forEach(e=>m[e.cat+"|"+e.name]=e);return Object.values(m).filter(e=>!e.deleted)}
 function coins(){return +localStorage.getItem("coins")||0}
 function addCoins(n){localStorage.setItem("coins",coins()+n)}
-function greet(){let h=new Date().getHours(),n=localStorage.getItem("myName")||"";
-let g=h<5?"শুভ রাত্রি":h<12?"শুভ সকাল":h<16?"শুভ দুপুর":h<19?"শুভ বিকাল":"শুভ রাত্রি";
-$("greet").textContent=g+(n?", "+n:"")+" · 🪙 "+bn(coins())+" কয়েন"}
-async function loadWeather(){try{
-let r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=25.93&longitude=88.85&current=temperature_2m,relative_humidity_2m,weather_code&timezone=Asia%2FDhaka");
-let c=(await r.json()).current;
-let sky=c.weather_code==0?"☀️ পরিষ্কার আকাশ":c.weather_code<4?"⛅ মেঘলা":c.weather_code<70?"🌧️ বৃষ্টি":"🌦️ আবহাওয়া বদলাচ্ছে";
-weatherText=`<b>${bn(Math.round(c.temperature_2m))}°C</b> ${sky}<br>নীলফামারী · আর্দ্রতা ${bn(c.relative_humidity_2m)}%`;
-}catch(e){weatherText="আবহাওয়া এখন পাওয়া যাচ্ছে না"}
-let w=$("weatherBox");if(w)w.innerHTML=weatherText}
-function renderHome(){greet();let b=banners[bi];
-let notice=localStorage.getItem("notice")||"স্মার্ট নীলফামারীতে স্বাগতম · প্রতিদিন হাজিরা দিয়ে কয়েন জিতুন · জরুরি প্রয়োজনে ৯৯৯ এ কল করুন";
-let html=`<div class="banner" style="background:${b.c}"><h2>${b.t}</h2><p>${b.s}</p></div>
-<div class="notice">📢 <span>${notice}</span></div>
-<div class="weather" id="weatherBox">${weatherText}</div>
-<div class="big">
-<div style="background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="openCat('চাকরি')"><b>💼 চাকরি ও মিস্ত্রি</b><p>কাজ খুঁজুন, কাজ দিন</p></div>
+function greet(){let h=new Date().getHours(),n=localStorage.getItem("myName")||"";let g=h<5?"শুভ রাত্রি":h<12?"শুভ সকাল":h<16?"শুভ দুপুর":h<19?"শুভ বিকাল":"শুভ রাত্রি";$("greet").textContent=g+(n?", "+n:"")+" · 🪙 "+bn(coins())+" কয়েন"}
+async function loadWeather(){try{let r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=25.93&longitude=88.85&current=temperature_2m,relative_humidity_2m,weather_code&timezone=Asia%2FDhaka");let c=(await r.json()).current;let sky=c.weather_code==0?"☀️ পরিষ্কার আকাশ":c.weather_code<4?"⛅ মেঘলা":c.weather_code<70?"🌧️ বৃষ্টি":"🌦️ আবহাওয়া বদলাচ্ছে";weatherText=`<b>${bn(Math.round(c.temperature_2m))}°C</b> ${sky}<br>নীলফামারী · আর্দ্রতা ${bn(c.relative_humidity_2m)}%`}catch(e){weatherText="আবহাওয়া এখন পাওয়া যাচ্ছে না"}let w=$("weatherBox");if(w)w.innerHTML=weatherText}
+function renderHome(){greet();let b=banners[bi];let notice=localStorage.getItem("notice")||"স্মার্ট নীলফামারীতে স্বাগতম · প্রতিদিন হাজিরা দিয়ে কয়েন জিতুন · জরুরি প্রয়োজনে ৯৯৯ এ কল করুন";
+let html=`<div class="banner" style="background:${b.c}"><h2>${b.t}</h2><p>${b.s}</p></div><div class="notice">📢 <span>${esc(notice)}</span></div><div class="weather" id="weatherBox">${weatherText}</div>
+<div class="big"><div style="background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="openCat('চাকরি')"><b>💼 চাকরি ও মিস্ত্রি</b><p>কাজ খুঁজুন, কাজ দিন</p></div>
 <div style="background:linear-gradient(135deg,#065f46,#10b981)" onclick="openCat('প্রবাসী টাকার রেট')"><b>💱 প্রবাসী টাকার রেট</b><p>আজকের রেমিট্যান্স রেট</p></div></div>
 <div class="card"><h2>দৈনিক হাজিরা</h2><p>প্রতিদিন হাজিরা দিলে +১০ কয়েন</p><button onclick="attendance()">হাজিরা দিন</button></div>`;
-for(let s in sections){html+=`<div class="card"><h2>${s}</h2><div class="grid">`;
-for(let[icon,name]of sections[s])html+=`<div class="item" onclick="openCat('${name}')"><div class="icon">${icon}</div>${name}</div>`;
-html+="</div></div>"}
-$("home").innerHTML=html;clearInterval(timer);
-timer=setInterval(()=>{bi=(bi+1)%banners.length;if(!$("home").classList.contains("hidden")&&!$("search").value)renderHome()},3500)}
-function attendance(){let t=new Date().toDateString();
-if(localStorage.getItem("att")==t)return alert("আজকের হাজিরা দেওয়া হয়ে গেছে");
-localStorage.setItem("att",t);addCoins(10);alert("+১০ কয়েন পাইছেন");showHome()}
+for(let s in sections){html+=`<div class="card"><h2>${s}</h2><div class="grid">`;for(let[icon,name]of sections[s])html+=`<div class="item" onclick="openCat('${name}')"><div class="icon">${icon}</div>${name}</div>`;html+="</div></div>"}
+$("home").innerHTML=html;clearInterval(timer);timer=setInterval(()=>{bi=(bi+1)%banners.length;if(!$("home").classList.contains("hidden")&&!$("search").value)renderHome()},3500)}
+function attendance(){let t=new Date().toDateString();if(localStorage.getItem("att")==t)return alert("আজকের হাজিরা দেওয়া হয়ে গেছে");localStorage.setItem("att",t);addCoins(10);alert("+১০ কয়েন পাইছেন");showHome()}
 function hideAll(){["home","listPage","adminPage","profilePage","quizPage","bazaarPage"].forEach(i=>$(i).classList.add("hidden"))}
 function showHome(){hideAll();$("home").classList.remove("hidden");renderHome();scrollTo(0,0)}
-function showProfile(){hideAll();$("profilePage").classList.remove("hidden");
-$("pName").textContent=localStorage.getItem("myName")||"অতিথি";$("pCoins").textContent=bn(coins());
-$("pLevel").textContent=coins()>=500?"🏆 গোল্ড মেম্বার":coins()>=200?"🥈 সিলভার মেম্বার":coins()>=50?"🥉 ব্রোঞ্জ মেম্বার":"🌱 নতুন মেম্বার";
-greet();scrollTo(0,0)}
-function saveName(){if(!$("nameInput").value)return alert("নাম লিখুন");
-localStorage.setItem("myName",$("nameInput").value);alert("নাম সেভ হয়ে গেছে");showProfile()}
-function shareApp(){let text="Smart Nilphamari - নীলফামারীর সব সেবা এক জায়গায়: https://nilphamari24.github.io/smart-nilphamari/";
-if(navigator.share)navigator.share({title:"Smart Nilphamari",text});
-else{navigator.clipboard.writeText(text);alert("লিংক কপি হয়ে গেছে")}}
-function showBazaar(){hideAll();$("bazaarPage").classList.remove("hidden");renderProducts();scrollTo(0,0)}
-function saveProduct(){if(!$("pTitle").value||!$("pPrice").value||!$("pPhone").value)return alert("পণ্যের নাম, দাম আর ফোন নম্বর দিন");
-products.unshift({title:$("pTitle").value,price:$("pPrice").value,phone:$("pPhone").value,area:$("pArea").value});
-localStorage.setItem("products",JSON.stringify(products));
-$("pTitle").value=$("pPrice").value=$("pPhone").value=$("pArea").value="";
-alert("পণ্য যোগ হয়ে গেছে");renderProducts()}
-function delProduct(i){products.splice(i,1);localStorage.setItem("products",JSON.stringify(products));renderProducts()}
-function renderProducts(){$("productList").innerHTML=products.length?products.map((p,i)=>`<div class="entry"><b>${p.title}</b><br><span class="price">৳ ${bn(p.price)}</span><br>${p.area}<br><a href="tel:${p.phone}">📞 ${bn(p.phone)}</a> <button class="small" onclick="delProduct(${i})">ডিলিট</button></div>`).join(""):"এখনো কোনো পণ্য নাই"}
-function startQuiz(){if(localStorage.getItem("quizDay")==new Date().toDateString())return alert("আজকের কুইজ খেলা হয়ে গেছে");
-qi=0;score=0;hideAll();$("quizPage").classList.remove("hidden");showQ()}
-function showQ(){$("qTitle").textContent="প্রশ্ন "+bn(qi+1)+" / "+bn(quiz.length);
-$("qText").textContent=quiz[qi].q;
-$("qOpts").innerHTML=quiz[qi].o.map((o,i)=>`<button class="gray" onclick="answer(${i})">${o}</button>`).join("")}
-function answer(i){if(i==quiz[qi].a){score++;alert("ঠিক উত্তর!")}else alert("ভুল উত্তর");qi++;
-if(qi<quiz.length)showQ();else{localStorage.setItem("quizDay",new Date().toDateString());
-addCoins(score*5);alert("কুইজ শেষ! পাইছেন "+bn(score*5)+" কয়েন");showProfile()}}
-async function showRates(){hideAll();$("listPage").classList.remove("hidden");
-$("listTitle").textContent="প্রবাসী টাকার রেট";$("list").innerHTML="রেট লোড হচ্ছে...";
-try{let d=await(await fetch("https://open.er-api.com/v6/latest/BDT")).json();
-const names={USD:"🇺🇸 আমেরিকান ডলার",SAR:"🇸🇦 সৌদি রিয়াল",AED:"🇦🇪 দুবাই দিরহাম",MYR:"🇲🇾 মালয়েশিয়ান রিঙ্গিত",KWD:"🇰🇼 কুয়েতি দিনার",QAR:"🇶🇦 কাতারি রিয়াল",GBP:"🇬🇧 ব্রিটিশ পাউন্ড",EUR:"🇪🇺 ইউরো"};
-$("list").innerHTML=Object.keys(names).map(k=>`<div class="entry"><b>${names[k]}</b><br><span class="price">১ = ৳ ${bn((1/d.rates[k]).toFixed(2))}</span></div>`).join("");
-}catch(e){$("list").innerHTML="রেট এখন পাওয়া যাচ্ছে না"}}
-async function showNamaz(){hideAll();$("listPage").classList.remove("hidden");
-$("listTitle").textContent="নামাজ ও কিবলা";$("list").innerHTML="সময় লোড হচ্ছে...";
-try{let t=(await(await fetch("https://api.aladhan.com/v1/timings?latitude=25.93&longitude=88.85&method=1")).json()).data.timings;
-const names={Fajr:"ফজর",Sunrise:"সূর্যোদয়",Dhuhr:"যোহর",Asr:"আসর",Maghrib:"মাগরিব",Isha:"এশা"};
-$("list").innerHTML=Object.keys(names).map(k=>`<div class="entry"><b>${names[k]}</b> · <span class="price">${bn(t[k])}</span></div>`).join("")+"<p>কিবলা পশ্চিম দিকে সামান্য উত্তরে</p>";
-}catch(e){$("list").innerHTML="নামাজের সময় এখন পাওয়া যাচ্ছে না"}}
+function showProfile(){hideAll();$("profilePage").classList.remove("hidden");$("pName").textContent=localStorage.getItem("myName")||"অতিথি";$("pCoins").textContent=bn(coins());$("pLevel").textContent=coins()>=500?"🏆 গোল্ড মেম্বার":coins()>=200?"🥈 সিলভার মেম্বার":coins()>=50?"🥉 ব্রোঞ্জ মেম্বার":"🌱 নতুন মেম্বার";greet();scrollTo(0,0)}
+function saveName(){if(!$("nameInput").value)return alert("নাম লিখুন");localStorage.setItem("myName",$("nameInput").value);alert("নাম সেভ হয়ে গেছে");showProfile()}
+function shareApp(){let text="Smart Nilphamari - নীলফামারীর সব সেবা এক জায়গায়: https://nilphamari24.github.io/smart-nilphamari/";if(navigator.share)navigator.share({title:"Smart Nilphamari",text});else{navigator.clipboard.writeText(text);alert("লিংক কপি হয়ে গেছে")}}
+function toggleForm(id){let f=$(id);f.style.display=f.style.display=="block"?"none":"block";if(f.style.display=="block")f.scrollIntoView({behavior:"smooth"})}
+function iconOf(cat){for(let s in sections)for(let i of sections[s])if(i[1]==cat)return i[0];return "📌"}
+const mistriSubs=["রাজমিস্ত্রি","টাইলস মিস্ত্রি","ইলেকট্রিক মিস্ত্রি","ইলেকট্রনিক মিস্ত্রি","পাইপ মিস্ত্রি","কাঠমিস্ত্রি","ওয়েল্ডিং মিস্ত্রি","রংমিস্ত্রি","ফ্রিজ এসি মিস্ত্রি","টিভি মিস্ত্রি","মোবাইল মিস্ত্রি","মোটরসাইকেল মিস্ত্রি","গাড়ি মিস্ত্রি","সাইকেল মিস্ত্রি","ঘড়ি মিস্ত্রি","জুতা মিস্ত্রি","দর্জি","অন্যান্য"];
 function openCat(cat){
-if(cat=="কুইজ")return startQuiz();
-if(cat=="বাজার ও কেনাবেচা")return showBazaar();
-if(cat=="প্রবাসী টাকার রেট")return showRates();
-if(cat=="নামাজ ও কিবলা")return showNamaz();
-if(cat=="আবহাওয়া"){showHome();return alert(weatherText.replace(/<[^>]+>/g," "))}
-hideAll();$("listPage").classList.remove("hidden");$("listTitle").textContent=cat;
-let list=cat=="জরুরি নম্বর"?emergency:entries.filter(e=>e.cat==cat);
-$("list").innerHTML=list.length?list.map(e=>`<div class="entry"><b>${e.name}</b><br>${e.area}<br><a href="tel:${e.phone}">📞 ${bn(e.phone)}</a></div>`).join(""):(cat=="নোটিশ"?(localStorage.getItem("notice")||"নতুন নোটিশ নাই"):"তথ্য শীঘ্রই আসছে");
-scrollTo(0,0)}
-function openAdmin(){if(prompt("অ্যাডমিন পাসওয়ার্ড দিন")!="1234")return alert("পাসওয়ার্ড ভুল");
-hideAll();$("adminPage").classList.remove("hidden");
-$("cat").innerHTML=cats.map(c=>`<option>${c}</option>`).join("");renderAdmin()}
-function saveNotice(){if(!$("noticeInput").value)return alert("নোটিশ লিখুন");
-localStorage.setItem("notice",$("noticeInput").value);alert("নোটিশ সেভ হয়ে গেছে")}
-function saveEntry(){if(!$("name").value||!$("phone").value)return alert("নাম আর ফোন নম্বর দিন");
-entries.push({cat:$("cat").value,name:$("name").value,phone:$("phone").value,area:$("area").value});
-localStorage.setItem("entries",JSON.stringify(entries));
-$("name").value=$("phone").value=$("area").value="";alert("সেভ হয়ে গেছে");renderAdmin()}
-function editEntry(i){let e=entries[i];
-let name=prompt("নাম",e.name);if(name==null)return;
-let phone=prompt("ফোন নম্বর / তথ্য",e.phone);if(phone==null)return;
-let area=prompt("এলাকা / বিবরণ",e.area);if(area==null)return;
-entries[i]={cat:e.cat,name,phone,area};
-localStorage.setItem("entries",JSON.stringify(entries));alert("এডিট হয়ে গেছে");renderAdmin()}
-function delEntry(i){entries.splice(i,1);localStorage.setItem("entries",JSON.stringify(entries));renderAdmin()}
-function renderAdmin(){$("adminList").innerHTML=entries.length?entries.map((e,i)=>`<div class="entry"><b>${e.name}</b> (${e.cat})<br>${bn(e.phone)} · ${e.area}<br><button class="small" onclick="editEntry(${i})">এডিট</button> <button class="small" onclick="delEntry(${i})">ডিলিট</button></div>`).join(""):"এখনো তথ্য যোগ হয় নাই"}
-$("search").oninput=e=>{let q=e.target.value.trim();if(!q)return renderHome();
-let found=cats.filter(c=>c.includes(q));
-$("home").innerHTML=`<div class="card"><h2>খোঁজার ফলাফল</h2><div class="grid">${found.map(c=>`<div class="item" onclick="openCat('${c}')"><div class="icon">🔎</div>${c}</div>`).join("")||"কিছু পাওয়া যায় নাই"}</div></div>`};
-renderHome();loadWeather();
-</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-firebase.initializeApp({
-  apiKey: "AIzaSyCYHVaAGbKnRMF41TDdCPGT0bIr6X9bknE",
-  authDomain: "smart-nilphamari-6b77b.firebaseapp.com",
-  projectId: "smart-nilphamari-6b77b",
-  storageBucket: "smart-nilphamari-6b77b.firebasestorage.app",
-  messagingSenderId: "303769752257",
-  appId: "1:303769752257:web:57789a0cdc084aeb1cba40"
-});
-const db = firebase.firestore();
-db.collection("entries").onSnapshot(snap => {
-  entries = snap.docs.map(d => ({id: d.id, ...d.data()}));
-  if (typeof renderAdmin === "function") renderAdmin();
-});
-window.saveEntry = async function() {
-  if (!document.getElementById("name").value || !document.getElementById("phone").value) return alert("নাম আর ফোন নম্বর দিন");
-  await db.collection("entries").add({
-    cat: document.getElementById("cat").value,
-    name: document.getElementById("name").value,
-    phone: document.getElementById("phone").value,
-    area: document.getElementById("area").value
-  });
-  document.getElementById("name").value = document.getElementById("phone").value = document.getElementById("area").value = "";
-  alert("সেভ হয়ে গেছে, এখন সবার ফোনে দেখাবে");
-};
-window.delEntry = async function(i) {
-  if (entries[i] && entries[i].id) await db.collection("entries").doc(entries[i].id).delete();
-};
-</script><script>
-let myProducts = [];
-function drawProducts() {
-  const box = document.getElementById("productList");
-  if (!box) return;
-  box.innerHTML = myProducts.length ? myProducts.map(p =>
-    `<div class="entry"><b>${p.title}</b><br><span class="price">৳ ${p.price}</span><br>${p.area}<br><a href="tel:${p.phone}">📞 ${p.phone}</a></div>`
-  ).join("") : "এখনো পণ্য যোগ হয় নাই";
-}
-db.collection("products").onSnapshot(snap => {
-  myProducts = snap.docs.map(d => ({id: d.id, ...d.data()}));
-  drawProducts();
-});
-window.saveProduct = async function() {
-  const t = document.getElementById("pTitle").value;
-  const pr = document.getElementById("pPrice").value;
-  const ph = document.getElementById("pPhone").value;
-  const ar = document.getElementById("pArea").value;
-  if (!t || !pr || !ph) return alert("পণ্যের নাম, দাম আর ফোন নম্বর দিন");
-  await db.collection("products").add({title: t, price: pr, phone: ph, area: ar});
-  document.getElementById("pTitle").value = document.getElementById("pPrice").value = document.getElementById("pPhone").value = document.getElementById("pArea").value = "";
-  alert("পণ্য যোগ হইছে, এখন সবার ফোনে দেখাবে");
-};
-const oldShowBazaar = window.showBazaar;
-window.showBazaar = function() { if (oldShowBazaar) oldShowBazaar(); drawProducts(); };
-window.editEntry = async function(i) {
-  const e = entries[i]; if (!e) return;
-  document.getElementById("cat").value = e.cat;
-  document.getElementById("name").value = e.name;
-  document.getElementById("phone").value = e.phone;
-  document.getElementById("area").value = e.area;
-  if (e.id) await db.collection("entries").doc(e.id).delete();
-  alert("তথ্য উপরে উঠছে, ঠিক কইরা আবার সেভ করুন");
-  scrollTo(0, 0);
-};
-</script><script>
-(function() {
-  var pCard = document.getElementById("pTitle").closest(".card");
-  pCard.style.display = "none";
-
-  document.querySelectorAll("button").forEach(function(b) {
-    if (b.textContent.includes("পণ্য যোগ") && b.id !== "finalAddBtn") b.remove();
-  });
-
-  var btn = document.createElement("button");
-  btn.id = "finalAddBtn";
-  btn.textContent = "পণ্য যোগ করুন";
-  btn.style.cssText = "display:block !important;width:auto !important;font-size:14px !important;line-height:1.2 !important;padding:7px 12px !important;margin:0 0 10px auto !important;background:#e53935 !important;color:#fff !important;border:none !important;border-radius:8px !important;white-space:nowrap !important";
-  btn.onclick = function() {
-    pCard.style.display = pCard.style.display === "none" ? "" : "none";
-    if (pCard.style.display === "") pCard.scrollIntoView({behavior:"smooth"});
-  };
-
-  var listBox = document.getElementById("productList");
-  listBox.parentNode.insertBefore(btn, listBox);
-
-  window.drawProducts = function() {
-    var box = document.getElementById("productList");
-    if (!box) return;
-    var admin = localStorage.getItem("isAdmin") === "1";
-    box.innerHTML = myProducts.length ? myProducts.map(function(p, i) {
-      return `<div class="entry"><b>${p.title}</b><br><span class="price">৳ ${p.price}</span><br>${p.area || ""}<br><a href="tel:${p.phone}">📞 ${p.phone}</a>` +
-      (admin ? `<br><button class="small" onclick="editProduct(${i})">এডিট</button> <button class="small" onclick="delProduct(${i})">ডিলিট</button>` : "") + `</div>`;
-    }).join("") : "এখনো পণ্য যোগ হয় নাই";
-  };
-  window.delProduct = async function(i) {
-    if (!confirm("পণ্যটা মুইছা ফেলবা?")) return;
-    if (myProducts[i] && myProducts[i].id) await db.collection("products").doc(myProducts[i].id).delete();
-  };
-  window.editProduct = async function(i) {
-    var p = myProducts[i]; if (!p) return;
-    pCard.style.display = "";
-    document.getElementById("pTitle").value = p.title;
-    document.getElementById("pPrice").value = p.price;
-    document.getElementById("pPhone").value = p.phone;
-    document.getElementById("pArea").value = p.area || "";
-    if (p.id) await db.collection("products").doc(p.id).delete();
-    pCard.scrollIntoView({behavior:"smooth"});
-  };
-  drawProducts();
-})();
-        </script><script>
-(function() {
-  var pCard = document.getElementById("pTitle").closest(".card");
-  var saveBtn = document.createElement("button");
-  saveBtn.textContent = "যোগ করুন";
-  saveBtn.onclick = function() { saveProduct(); };
-  pCard.appendChild(saveBtn);
-})();
-        </script>,  <script>
-(function() {
-  var cats = ["খাদ্য","ইলেকট্রনিক্স","খেলাধুলা","পোশাক","কৃষি","অন্যান্য"];
-  window.currentCat = "সব";
-
-  var sel = document.createElement("select");
-  sel.id = "pCat";
-  sel.innerHTML = cats.map(function(c){ return `<option>${c}</option>`; }).join("");
-  var titleEl = document.getElementById("pTitle");
-  titleEl.parentNode.insertBefore(sel, titleEl.nextSibling);
-
-  var bar = document.createElement("div");
-  bar.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px";
-  ["সব"].concat(cats).forEach(function(c) {
-    var b = document.createElement("button");
-    b.textContent = c;
-    b.dataset.cat = c;
-    b.style.cssText = "width:auto !important;font-size:13px !important;padding:6px 12px !important;border-radius:20px !important;border:1px solid #ccc !important;background:#fff !important;color:#333 !important";
-    b.onclick = function() { window.currentCat = c; drawProducts(); };
-    bar.appendChild(b);
-  });
-  var listBox = document.getElementById("productList");
-  listBox.parentNode.insertBefore(bar, listBox);
-
-  window.saveProduct = async function() {
-    var title = document.getElementById("pTitle").value.trim();
-    var price = document.getElementById("pPrice").value.trim();
-    var phone = document.getElementById("pPhone").value.trim();
-    var area = document.getElementById("pArea").value.trim();
-    if (!title || !price || !phone) { alert("পণ্যের নাম, দাম আর মোবাইল নম্বর দাও"); return; }
-    await db.collection("products").add({title:title, price:price, phone:phone, area:area, cat:sel.value, time:Date.now()});
-    document.getElementById("pTitle").value = "";
-    document.getElementById("pPrice").value = "";
-    alert("পণ্য যোগ হইছে");
-  };
-
-  window.drawProducts = function() {
-    bar.querySelectorAll("button").forEach(function(b) {
-      var on = b.dataset.cat === window.currentCat;
-      b.style.background = on ? "#e53935" : "#fff";
-      b.style.color = on ? "#fff" : "#333";
-    });
-    var box = document.getElementById("productList");
-    var admin = localStorage.getItem("isAdmin") === "1";
-    var items = myProducts.map(function(p,i){ return {p:p,i:i}; })
-      .filter(function(x){ return window.currentCat === "সব" || (x.p.cat || "খাদ্য") === window.currentCat; });
-    box.innerHTML = items.length ? items.map(function(x) {
-      var p = x.p;
-      return `<div class="entry"><b>${p.title}</b> <span style="background:#eee;border-radius:10px;padding:2px 8px;font-size:12px">${p.cat || "খাদ্য"}</span><br><span class="price">৳ ${p.price}</span><br>${p.area || ""}<br><a href="tel:${p.phone}">📞 ${p.phone}</a>` +
-      (admin ? `<br><button class="small" onclick="editProduct(${x.i})">এডিট</button> <button class="small" onclick="delProduct(${x.i})">ডিলিট</button>` : "") + `</div>`;
-    }).join("") : "এই ক্যাটাগরিতে এখনো পণ্য নাই";
-  };
-  drawProducts();
-})();
-        </script>    
- <script>
-(function(){
-var curCat="",editingId=null,lastSig="";
-var esc=function(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-var iconOf=function(cat){for(var s in sections)for(var i=0;i<sections[s].length;i++)if(sections[s][i][1]==cat)return sections[s][i][0];return "📌"};
-var oldOpenAdmin=window.openAdmin;
-window.openAdmin=function(){if(prompt("অ্যাডমিন পাসওয়ার্ড দিন")!="1234")return alert("পাসওয়ার্ড ভুল");localStorage.setItem("isAdmin","1");hideAll();$("adminPage").classList.remove("hidden");$("cat").innerHTML=cats.map(function(c){return "<option>"+c+"</option>"}).join("");renderAdmin()};
-function items(){return curCat=="জরুরি নম্বর"?emergency:entries.filter(function(e){return e.cat==curCat})}
-function draw(){
- var q=($("catSearch")?$("catSearch").value:"").trim();
- var admin=localStorage.getItem("isAdmin")=="1";
- var list=items().filter(function(e){return !q||(e.name+" "+e.phone+" "+e.area).includes(q)});
+ if(cat=="কুইজ")return startQuiz();
+ if(cat=="বাজার ও কেনাবেচা")return showBazaar();
+ if(cat=="প্রবাসী টাকার রেট")return showRates();
+ if(cat=="নামাজ ও কিবলা")return showNamaz();
+ if(cat=="সংবাদ")return showNews();
+ if(cat=="আবহাওয়া"){showHome();return alert(weatherText.replace(/<[^>]+>/g," "))}
+ curCat=cat;curSub="সব";editingId=null;editingSeed=null;
+ hideAll();$("listPage").classList.remove("hidden");$("listTitle").innerHTML=iconOf(cat)+" "+esc(cat);
+ let canAdd=cat!="জরুরি নম্বর"&&cat!="নোটিশ";
+ let form="";
+ if(cat=="ট্রেন সূচি")form=`<input id="fName" placeholder="ট্রেনের নাম"><input id="fRoute" placeholder="কোথা থেকে কোথায়"><input id="fTime" placeholder="কখন যাবে (যেমন: সকাল ৭টা)"><input id="fFare" placeholder="ভাড়া কত টাকা" type="number">`;
+ else if(cat=="বাস সূচি")form=`<input id="fName" placeholder="বাসের নাম"><input id="fRoute" placeholder="কোথা থেকে কোথায়"><input id="fTime" placeholder="কখন যাবে (যেমন: রাত ৯টা)"><input id="fFare" placeholder="ভাড়া কত টাকা" type="number"><input id="fPhone" placeholder="টিকিটের ফোন নম্বর" type="tel">`;
+ else if(cat=="মিস্ত্রি")form=`<input id="fName" placeholder="মিস্ত্রির নাম"><select id="fSub">${mistriSubs.map(s=>`<option>${s}</option>`).join("")}</select><input id="fArea" placeholder="এলাকা"><input id="fPhone" placeholder="ফোন নম্বর" type="tel">`;
+ else form=`<input id="fName" placeholder="নাম"><input id="fPhone" placeholder="ফোন নম্বর" type="tel"><input id="fArea" placeholder="এলাকা / বিবরণ">`;
+ $("list").innerHTML=(canAdd?`<button class="addbtn" onclick="toggleForm('cForm')">+ যোগ করুন</button><div class="formbox" id="cForm"><b>${esc(cat)} এ তথ্য যোগ করুন</b>${form}<button onclick="saveCatEntry()">সেভ করুন</button></div>`:"")
+ +(cat=="মিস্ত্রি"?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${["সব"].concat(mistriSubs).map(s=>`<button class="chip ${s==curSub?"on":""}" data-sub="${s}" onclick="setSub('${s}')">${s}</button>`).join("")}</div>`:"")
+ +`<input id="catSearch" placeholder="🔎 এই পেজে খুঁজুন..." oninput="drawCat()"><p id="catCount" style="color:#666;margin:4px 0 10px"></p><div id="catList"></div>`
+ +(cat=="নোটিশ"?`<div class="notice">📢 <span>${esc(localStorage.getItem("notice")||"নতুন নোটিশ নাই")}</span></div>`:"");
+ drawCat();scrollTo(0,0)}
+function setSub(s){curSub=s;document.querySelectorAll("[data-sub]").forEach(b=>b.classList.toggle("on",b.dataset.sub==s));drawCat()}
+function drawCat(){
+ let q=($("catSearch")?$("catSearch").value:"").trim(),admin=localStorage.getItem("isAdmin")=="1";
+ let list=allEntries().filter(e=>e.cat==curCat).filter(e=>curCat!="মিস্ত্রি"||curSub=="সব"||(e.sub||"অন্যান্য")==curSub)
+ .filter(e=>!q||(e.name+" "+(e.phone||"")+" "+(e.area||"")+" "+(e.route||"")+" "+(e.sub||"")).includes(q))
+ .sort((a,b)=>(a.created||0)-(b.created||0));
+ window._list=list;
  $("catCount").textContent="মোট "+bn(list.length)+" টা তথ্য";
- $("catList").innerHTML=list.length?list.map(function(e){
-  var idx=entries.indexOf(e);
-  var ph=String(e.phone||"").replace(/[^0-9]/g,"");
-  var wa=ph.length>=11?'<a href="https://wa.me/88'+ph.slice(-11)+'" target="_blank" style="flex:1;text-align:center;background:#25d366;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold">💬 WhatsApp</a>':"";
-  return '<div style="background:#f0fdf7;border:1px solid #bbf7d0;border-radius:14px;padding:13px;margin-bottom:10px">'
-  +'<b style="font-size:17px">'+esc(e.name)+'</b>'
-  +(e.area?'<div style="color:#555;margin:4px 0">📍 '+esc(e.area)+'</div>':"")
-  +'<div style="display:flex;gap:8px;margin-top:9px"><a href="tel:'+esc(e.phone)+'" style="flex:1;text-align:center;background:#059669;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold">📞 '+bn(e.phone)+'</a>'+wa+'</div>'
-  +(admin&&idx>=0?'<div style="margin-top:8px"><button class="small" onclick="editCatEntry('+idx+')">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delCatEntry('+idx+')">🗑️ ডিলিট</button></div>':"")
-  +'</div>'}).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এখনো তথ্য নাই।<br>উপরে লাল বাটনে চাপ দিয়া প্রথম তথ্যটা যোগ করো।</p>';
-}
-window.toggleCatForm=function(){var f=$("catForm");f.style.display=f.style.display=="none"?"":"none";if(f.style.display=="")f.scrollIntoView({behavior:"smooth"})};
-window.saveCatEntry=async function(){
- var name=$("cName").value.trim(),phone=$("cPhone").value.trim(),area=$("cArea").value.trim();
- if(!name||!phone)return alert("নাম আর ফোন নম্বর দাও");
- if(editingId){await db.collection("entries").doc(editingId).update({name:name,phone:phone,area:area});editingId=null;alert("এডিট হইছে")}
- else{await db.collection("entries").add({cat:curCat,name:name,phone:phone,area:area,time:Date.now()});alert("যোগ হইছে, এখন সবার ফোনে দেখাবে")}
- $("cName").value=$("cPhone").value=$("cArea").value="";$("catForm").style.display="none";
-};
-window.editCatEntry=function(i){var e=entries[i];if(!e)return;editingId=e.id;$("catForm").style.display="";$("cName").value=e.name||"";$("cPhone").value=e.phone||"";$("cArea").value=e.area||"";$("catForm").scrollIntoView({behavior:"smooth"});alert("তথ্য উপরে উঠছে, ঠিক কইরা সেভ করো")};
-window.delCatEntry=async function(i){if(!confirm("তথ্যটা মুইছা ফেলবা?"))return;if(entries[i]&&entries[i].id)await db.collection("entries").doc(entries[i].id).delete()};
-var oldOpenCat=window.openCat;
-window.openCat=function(cat){
- if(["কুইজ","বাজার ও কেনাবেচা","প্রবাসী টাকার রেট","নামাজ ও কিবলা","আবহাওয়া"].includes(cat))return oldOpenCat(cat);
- curCat=cat;editingId=null;
- hideAll();$("listPage").classList.remove("hidden");
- $("listTitle").innerHTML=iconOf(cat)+" "+esc(cat);
- var canAdd=cat!="জরুরি নম্বর"&&cat!="নোটিশ";
- $("list").innerHTML=
- (canAdd?'<button onclick="toggleCatForm()" style="display:block;width:auto;font-size:14px;padding:7px 12px;margin:0 0 10px auto;background:#e53935;border-radius:8px">+ যোগ করুন</button>'
- +'<div id="catForm" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin-bottom:12px">'
- +'<b>'+esc(cat)+' এ তথ্য যোগ করুন</b>'
- +'<input id="cName" placeholder="নাম"><input id="cPhone" placeholder="ফোন নম্বর" type="tel"><input id="cArea" placeholder="এলাকা / বিবরণ">'
- +'<button onclick="saveCatEntry()">সেভ করুন</button></div>':"")
- +'<input id="catSearch" placeholder="🔎 এই পেজে খুঁজুন..." oninput="drawCat()">'
- +'<p id="catCount" style="color:#666;margin:4px 0 10px"></p><div id="catList"></div>'
- +(cat=="নোটিশ"?'<div class="notice">📢 <span>'+esc(localStorage.getItem("notice")||"নতুন নোটিশ নাই")+'</span></div>':"");
- window.drawCat=draw;draw();scrollTo(0,0);
-};
-setInterval(function(){
- if($("listPage").classList.contains("hidden")||!curCat||!$("catList"))return;
- var sig=curCat+"|"+items().map(function(e){return e.id+e.name+e.phone+e.area}).join(",");
- if(sig!=lastSig){lastSig=sig;draw()}
-},800);
-})();
- </script>
- <script>
-(function(){
-var editingId=null,lastSig="",active=false;
-var esc=function(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-function trains(){return entries.filter(function(e){return e.cat=="ট্রেন সূচি"})}
-function draw(){
- var q=($("tSearch")?$("tSearch").value:"").trim();
- var admin=localStorage.getItem("isAdmin")=="1";
- var list=trains().filter(function(e){return !q||(e.name+" "+(e.route||e.area||"")+" "+(e.time||"")).includes(q)});
- $("tCount").textContent="মোট "+bn(list.length)+" টা ট্রেন";
- $("tList").innerHTML=list.length?list.map(function(e){
-  var idx=entries.indexOf(e);
-  return '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:14px;padding:13px;margin-bottom:10px">'
-  +'<b style="font-size:17px">🚆 '+esc(e.name)+'</b>'
-  +'<div style="color:#555;margin:5px 0">📍 '+esc(e.route||e.area||"")+'</div>'
-  +'<div style="display:flex;gap:8px;margin-top:9px">'
-  +'<div style="flex:1;text-align:center;background:#0284c7;color:#fff;padding:9px;border-radius:10px;font-weight:bold">🕐 '+esc(e.time||e.phone||"")+'</div>'
-  +(e.fare?'<div style="flex:1;text-align:center;background:#b45309;color:#fff;padding:9px;border-radius:10px;font-weight:bold">🎫 ভাড়া ৳ '+bn(e.fare)+'</div>':"")
-  +'</div>'
-  +(admin?'<div style="margin-top:8px"><button class="small" onclick="editTrain('+idx+')">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delTrain('+idx+')">🗑️ ডিলিট</button></div>':"")
-  +'</div>'}).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এখনো ট্রেনের তথ্য নাই।<br>উপরে লাল বাটনে চাপ দিয়া যোগ করো।</p>';
-}
-window.toggleTrainForm=function(){var f=$("tForm");f.style.display=f.style.display=="none"?"":"none";if(f.style.display=="")f.scrollIntoView({behavior:"smooth"})};
-window.saveTrain=async function(){
- var name=$("tName").value.trim(),route=$("tRoute").value.trim(),time=$("tTime").value.trim(),fare=$("tFare").value.trim();
- if(!name||!route||!time)return alert("ট্রেনের নাম, কোথা থেকে কোথায় আর সময় দাও");
- var data={cat:"ট্রেন সূচি",name:name,route:route,time:time,fare:fare,area:route,phone:time};
+ $("catList").innerHTML=list.length?list.map((e,i)=>{
+  let ph=String(e.phone||"").replace(/[^0-9]/g,"");
+  let body="";
+  if(curCat=="ট্রেন সূচি"||curCat=="বাস সূচি"){
+   body=`<div style="color:#555;margin:5px 0">📍 ${esc(e.route||e.area||"")}</div><div class="callrow">${e.time?`<span style="flex:1;text-align:center;background:#0284c7;color:#fff;padding:9px;border-radius:10px;font-weight:bold">🕐 ${esc(e.time)}</span>`:""}${e.fare?`<span style="flex:1;text-align:center;background:#b45309;color:#fff;padding:9px;border-radius:10px;font-weight:bold">🎫 ভাড়া ৳ ${bn(e.fare)}</span>`:""}</div>`
+   +(curCat=="বাস সূচি"&&e.phone?`<div class="callrow"><a href="tel:${esc(e.phone)}" style="background:#059669">📞 টিকিট: ${bn(e.phone)}</a></div>`:"");
+  }else{
+   body=(e.sub?` <span style="background:#dcfce7;border-radius:10px;padding:2px 8px;font-size:12px">${esc(e.sub)}</span>`:"")
+   +(e.area?`<div style="color:#555;margin:5px 0">📍 ${esc(e.area)}</div>`:"")
+   +(e.phone?`<div class="callrow"><a href="tel:${esc(e.phone)}" style="background:#059669">📞 ${bn(e.phone)}</a>${ph.length>=11?`<a href="https://wa.me/88${ph.slice(-11)}" target="_blank" style="background:#25d366">💬 WhatsApp</a>`:""}</div>`:"");
+  }
+  return `<div class="ecard">${curCat=="মিস্ত্রি"?`<span style="background:#059669;color:#fff;border-radius:50%;padding:3px 9px;font-weight:bold">${bn(i+1)}</span> `:""}<b style="font-size:17px">${esc(e.name)}</b>${body}`
+  +(admin?`<div style="margin-top:8px"><button class="small" onclick="editCatEntry(${i})">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delCatEntry(${i})">🗑️ ডিলিট</button></div>`:"")+"</div>"}).join("")
+  :'<p style="text-align:center;color:#777;padding:18px 0">এখনো তথ্য নাই।<br>উপরে লাল বাটনে চাপ দিয়া যোগ করো।</p>'}
+ async function saveCatEntry(){
+ let data={cat:curCat,name:$("fName").value.trim()};
+ if(!data.name)return alert("নাম দাও");
+ if(curCat=="ট্রেন সূচি"||curCat=="বাস সূচি"){data.route=$("fRoute").value.trim();data.time=$("fTime").value.trim();data.fare=$("fFare").value.trim();data.area=data.route;data.phone=curCat=="বাস সূচি"?$("fPhone").value.trim():data.time;if(!data.route||!data.time)return alert("কোথা থেকে কোথায় আর সময় দাও")}
+ else if(curCat=="মিস্ত্রি"){data.sub=$("fSub").value;data.area=$("fArea").value.trim();data.phone=$("fPhone").value.trim();if(!data.phone)return alert("ফোন নম্বর দাও")}
+ else{data.phone=$("fPhone").value.trim();data.area=$("fArea").value.trim();if(!data.phone)return alert("ফোন নম্বর দাও")}
  if(editingId){await db.collection("entries").doc(editingId).update(data);editingId=null;alert("এডিট হইছে")}
- else{data.created=Date.now();await db.collection("entries").add(data);alert("ট্রেন যোগ হইছে, এখন সবার ফোনে দেখাবে")}
- $("tName").value=$("tRoute").value=$("tTime").value=$("tFare").value="";$("tForm").style.display="none";
-};
-window.editTrain=function(i){var e=entries[i];if(!e)return;editingId=e.id;$("tForm").style.display="";$("tName").value=e.name||"";$("tRoute").value=e.route||e.area||"";$("tTime").value=e.time||"";$("tFare").value=e.fare||"";$("tForm").scrollIntoView({behavior:"smooth"});alert("তথ্য উপরে উঠছে, ঠিক কইরা সেভ করো")};
-window.delTrain=async function(i){if(!confirm("ট্রেনটা মুইছা ফেলবা?"))return;if(entries[i]&&entries[i].id)await db.collection("entries").doc(entries[i].id).delete()};
-var prevOpenCat=window.openCat;
-window.openCat=function(cat){
- if(cat!="ট্রেন সূচি"){active=false;return prevOpenCat(cat)}
- active=true;editingId=null;
- hideAll();$("listPage").classList.remove("hidden");
- $("listTitle").innerHTML="🚆 ট্রেন সূচি";
- $("list").innerHTML=
- '<button onclick="toggleTrainForm()" style="display:block;width:auto;font-size:14px;padding:7px 12px;margin:0 0 10px auto;background:#e53935;border-radius:8px">+ ট্রেন যোগ করুন</button>'
- +'<div id="tForm" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin-bottom:12px">'
- +'<b>ট্রেনের তথ্য যোগ করুন</b>'
- +'<input id="tName" placeholder="ট্রেনের নাম (যেমন: চিলাহাটি এক্সপ্রেস)">'
- +'<input id="tRoute" placeholder="কোথা থেকে কোথায় (যেমন: নীলফামারী টু ঢাকা)">'
- +'<input id="tTime" placeholder="কখন যাবে (যেমন: সকাল ৭টা)">'
- +'<input id="tFare" placeholder="ভাড়া কত টাকা" type="number">'
- +'<button onclick="saveTrain()">সেভ করুন</button></div>'
- +'<input id="tSearch" placeholder="🔎 ট্রেন খুঁজুন..." oninput="drawTrains()">'
- +'<p id="tCount" style="color:#666;margin:4px 0 10px"></p><div id="tList"></div>';
- window.drawTrains=draw;draw();scrollTo(0,0);
-};
-setInterval(function(){
- if(!active||$("listPage").classList.contains("hidden")||!$("tList"))return;
- var sig=trains().map(function(e){return e.id+e.name+e.route+e.time+e.fare}).join(",");
- if(sig!=lastSig){lastSig=sig;draw()}
-},800);
-})();
-</script>
- 
-<script>
-(function(){
-var editingId=null,lastSig="",active=false;
-var esc=function(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-function buses(){return entries.filter(function(e){return e.cat=="বাস সূচি"})}
-function draw(){
- var q=($("bSearch")?$("bSearch").value:"").trim();
- var admin=localStorage.getItem("isAdmin")=="1";
- var list=buses().filter(function(e){return !q||(e.name+" "+(e.route||e.area||"")+" "+(e.time||"")).includes(q)});
- $("bCount").textContent="মোট "+bn(list.length)+" টা বাস";
- $("bList").innerHTML=list.length?list.map(function(e){
-  var idx=entries.indexOf(e);
-  return '<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:13px;margin-bottom:10px">'
-  +'<b style="font-size:17px">🚌 '+esc(e.name)+'</b>'
-  +'<div style="color:#555;margin:5px 0">📍 '+esc(e.route||e.area||"")+'</div>'
-  +'<div style="display:flex;gap:8px;margin-top:9px">'
-  +(e.time?'<div style="flex:1;text-align:center;background:#ea580c;color:#fff;padding:9px;border-radius:10px;font-weight:bold">🕐 '+esc(e.time)+'</div>':"")
-  +(e.fare?'<div style="flex:1;text-align:center;background:#b45309;color:#fff;padding:9px;border-radius:10px;font-weight:bold">🎫 ভাড়া ৳ '+bn(e.fare)+'</div>':"")
-  +'</div>'
-  +(e.phone?'<a href="tel:'+esc(e.phone)+'" style="display:block;text-align:center;background:#059669;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:8px">📞 টিকিটের জন্য কল: '+bn(e.phone)+'</a>':"")
-  +(admin?'<div style="margin-top:8px"><button class="small" onclick="editBus('+idx+')">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delBus('+idx+')">🗑️ ডিলিট</button></div>':"")
-  +'</div>'}).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এখনো বাসের তথ্য নাই।<br>উপরে লাল বাটনে চাপ দিয়া যোগ করো।</p>';
-}
-window.toggleBusForm=function(){var f=$("bForm");f.style.display=f.style.display=="none"?"":"none";if(f.style.display=="")f.scrollIntoView({behavior:"smooth"})};
-window.saveBus=async function(){
- var name=$("bName").value.trim(),route=$("bRoute").value.trim(),time=$("bTime").value.trim(),fare=$("bFare").value.trim(),phone=$("bPhone").value.trim();
- if(!name||!route||!time)return alert("বাসের নাম, কোথা থেকে কোথায় আর সময় দাও");
- var data={cat:"বাস সূচি",name:name,route:route,time:time,fare:fare,phone:phone,area:route};
- if(editingId){await db.collection("entries").doc(editingId).update(data);editingId=null;alert("এডিট হইছে")}
- else{data.created=Date.now();await db.collection("entries").add(data);alert("বাস যোগ হইছে, এখন সবার ফোনে দেখাবে")}
- $("bName").value=$("bRoute").value=$("bTime").value=$("bFare").value=$("bPhone").value="";$("bForm").style.display="none";
-};
-window.editBus=function(i){var e=entries[i];if(!e)return;editingId=e.id;$("bForm").style.display="";$("bName").value=e.name||"";$("bRoute").value=e.route||e.area||"";$("bTime").value=e.time||"";$("bFare").value=e.fare||"";$("bPhone").value=e.phone||"";$("bForm").scrollIntoView({behavior:"smooth"});alert("তথ্য উপরে উঠছে, ঠিক কইরা সেভ করো")};
-window.delBus=async function(i){if(!confirm("বাসটা মুইছা ফেলবা?"))return;if(entries[i]&&entries[i].id)await db.collection("entries").doc(entries[i].id).delete()};
-var prevOpenCat=window.openCat;
-window.openCat=function(cat){
- if(cat!="বাস সূচি"){active=false;return prevOpenCat(cat)}
- active=true;editingId=null;
- hideAll();$("listPage").classList.remove("hidden");
- $("listTitle").innerHTML="🚌 বাস সূচি";
- $("list").innerHTML=
- '<button onclick="toggleBusForm()" style="display:block;width:auto;font-size:14px;padding:7px 12px;margin:0 0 10px auto;background:#e53935;border-radius:8px">+ বাস যোগ করুন</button>'
- +'<div id="bForm" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin-bottom:12px">'
- +'<b>বাসের তথ্য যোগ করুন</b>'
- +'<input id="bName" placeholder="বাসের নাম (যেমন: শ্যামলী পরিবহন)">'
- +'<input id="bRoute" placeholder="কোথা থেকে কোথায় (যেমন: নীলফামারী টু ঢাকা)">'
- +'<input id="bTime" placeholder="কখন যাবে (যেমন: রাত ৯টা)">'
- +'<input id="bFare" placeholder="ভাড়া কত টাকা" type="number">'
- +'<input id="bPhone" placeholder="টিকিটের ফোন নম্বর" type="tel">'
- +'<button onclick="saveBus()">সেভ করুন</button></div>'
- +'<input id="bSearch" placeholder="🔎 বাস খুঁজুন..." oninput="drawBuses()">'
- +'<p id="bCount" style="color:#666;margin:4px 0 10px"></p><div id="bList"></div>';
- window.drawBuses=draw;draw();scrollTo(0,0);
-};
-setInterval(function(){
- if(!active||$("listPage").classList.contains("hidden")||!$("bList"))return;
- var sig=buses().map(function(e){return e.id+e.name+e.route+e.time+e.fare+e.phone}).join(",");
- if(sig!=lastSig){lastSig=sig;draw()}
-},800);
-})();
-</script>
- <script>
-(function(){
-var subs=["রাজমিস্ত্রি","টাইলস মিস্ত্রি","ইলেকট্রিক মিস্ত্রি","ইলেকট্রনিক মিস্ত্রি","পাইপ মিস্ত্রি","কাঠমিস্ত্রি","ওয়েল্ডিং মিস্ত্রি","রংমিস্ত্রি","ফ্রিজ এসি মিস্ত্রি","টিভি মিস্ত্রি","মোবাইল মিস্ত্রি","মোটরসাইকেল মিস্ত্রি","গাড়ি মিস্ত্রি","সাইকেল মিস্ত্রি","ঘড়ি মিস্ত্রি","জুতা মিস্ত্রি","দর্জি","অন্যান্য"];
-var curSub="সব",editingId=null,lastSig="",active=false;
-var esc=function(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
-function mistris(){return entries.filter(function(e){return e.cat=="মিস্ত্রি"}).sort(function(a,b){return (a.created||a.time||0)-(b.created||b.time||0)})}
-function draw(){
- document.querySelectorAll("#mBar button").forEach(function(b){var on=b.dataset.sub==curSub;b.style.background=on?"#e53935":"#fff";b.style.color=on?"#fff":"#333"});
- var q=($("mSearch")?$("mSearch").value:"").trim();
- var admin=localStorage.getItem("isAdmin")=="1";
- var list=mistris().filter(function(e){return (curSub=="সব"||(e.sub||"অন্যান্য")==curSub)&&(!q||(e.name+" "+(e.sub||"")+" "+(e.area||"")).includes(q))});
- $("mCount").textContent="মোট "+bn(list.length)+" জন মিস্ত্রি";
- $("mList").innerHTML=list.length?list.map(function(e,i){
-  var idx=entries.indexOf(e);
-  var ph=String(e.phone||"").replace(/[^0-9]/g,"");
-  return '<div style="background:#f0fdf7;border:1px solid #bbf7d0;border-radius:14px;padding:13px;margin-bottom:10px">'
-  +'<span style="background:#059669;color:#fff;border-radius:50%;padding:3px 9px;font-weight:bold">'+bn(i+1)+'</span> '
-  +'<b style="font-size:17px">'+esc(e.name)+'</b> '
-  +'<span style="background:#dcfce7;border-radius:10px;padding:2px 8px;font-size:12px">'+esc(e.sub||"অন্যান্য")+'</span>'
-  +(e.area?'<div style="color:#555;margin:5px 0">📍 '+esc(e.area)+'</div>':"")
-  +'<div style="display:flex;gap:8px;margin-top:9px"><a href="tel:'+esc(e.phone)+'" style="flex:1;text-align:center;background:#059669;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold">📞 '+bn(e.phone)+'</a>'
-  +(ph.length>=11?'<a href="https://wa.me/88'+ph.slice(-11)+'" target="_blank" style="flex:1;text-align:center;background:#25d366;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold">💬 WhatsApp</a>':"")
-  +'</div>'
-  +(admin?'<div style="margin-top:8px"><button class="small" onclick="editMistri('+idx+')">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delMistri('+idx+')">🗑️ ডিলিট</button></div>':"")
-  +'</div>'}).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এই ক্যাটাগরিতে এখনো মিস্ত্রি নাই।<br>উপরে লাল বাটনে চাপ দিয়া যোগ করো।</p>';
-}
-window.setMistriSub=function(s){curSub=s;draw()};
-window.toggleMistriForm=function(){var f=$("mForm");f.style.display=f.style.display=="none"?"":"none";if(f.style.display=="")f.scrollIntoView({behavior:"smooth"})};
-window.saveMistri=async function(){
- var name=$("mName").value.trim(),sub=$("mSub").value,area=$("mArea").value.trim(),phone=$("mPhone").value.trim();
- if(!name||!phone)return alert("মিস্ত্রির নাম আর ফোন নম্বর দাও");
- var data={cat:"মিস্ত্রি",name:name,sub:sub,area:area,phone:phone};
- if(editingId){await db.collection("entries").doc(editingId).update(data);editingId=null;alert("এডিট হইছে")}
- else{data.created=Date.now();await db.collection("entries").add(data);alert("মিস্ত্রি যোগ হইছে, এখন সবার ফোনে দেখাবে")}
- $("mName").value=$("mArea").value=$("mPhone").value="";$("mForm").style.display="none";
-};
-window.editMistri=function(i){var e=entries[i];if(!e)return;editingId=e.id;$("mForm").style.display="";$("mName").value=e.name||"";$("mSub").value=e.sub||"অন্যান্য";$("mArea").value=e.area||"";$("mPhone").value=e.phone||"";$("mForm").scrollIntoView({behavior:"smooth"});alert("তথ্য উপরে উঠছে, ঠিক কইরা সেভ করো")};
-window.delMistri=async function(i){if(!confirm("মিস্ত্রিটা মুইছা ফেলবা?"))return;if(entries[i]&&entries[i].id)await db.collection("entries").doc(entries[i].id).delete()};
-var prevOpenCat=window.openCat;
-window.openCat=function(cat){
- if(cat!="মিস্ত্রি"){active=false;return prevOpenCat(cat)}
- active=true;editing
-         
-         
-                                                        </script></body></html>
+ else{
+  if(editingSeed&&editingSeed.name!=data.name)await db.collection("entries").add({cat:editingSeed.cat,name:editingSeed.name,deleted:true,created:Date.now()});
+  data.created=Date.now();await db.collection("entries").add(data);alert(editingSeed?"এডিট হইছে":"যোগ হইছে, এখন সবার ফোনে দেখাবে");editingSeed=null}
+ openCat(curCat)}
+function editCatEntry(i){let e=window._list[i];if(!e)return;editingId=e.id||null;editingSeed=e.seed?{cat:e.cat,name:e.name}:null;
+ if(!$("cForm"))return alert("এই পেজের তথ্য এডিট করা যাবে না");
+ $("cForm").style.display="block";$("fName").value=e.name||"";
+ if($("fRoute"))$("fRoute").value=e.route||e.area||"";if($("fTime"))$("fTime").value=e.time||"";if($("fFare"))$("fFare").value=e.fare||"";
+ if($("fSub"))$("fSub").value=e.sub||"অন্যান্য";if($("fArea"))$("fArea").value=e.area||"";if($("fPhone"))$("fPhone").value=e.phone||"";
+ $("cForm").scrollIntoView({behavior:"smooth"});alert("তথ্য উপরে উঠছে, ঠিক কইরা সেভ করো")}
+async function delCatEntry(i){let e=window._list[i];if(!e||!confirm("তথ্যটা মুইছা ফেলবা?"))return;
+ if(e.id)await db.collection("entries").doc(e.id).delete();
+ else await db.collection("entries").add({cat:e.cat,name:e.name,deleted:true,created:Date.now()})}
+async function showRates(){hideAll();$("listPage").classList.remove("hidden");$("listTitle").textContent="💱 প্রবাসী টাকার রেট";$("list").innerHTML="রেট লোড হচ্ছে...";
+ try{let d=await(await fetch("https://open.er-api.com/v6/latest/BDT")).json();const names={USD:"🇺🇸 আমেরিকান ডলার",SAR:"🇸🇦 সৌদি রিয়াল",AED:"🇦🇪 দুবাই দিরহাম",MYR:"🇲🇾 মালয়েশিয়ান রিঙ্গিত",KWD:"🇰🇼 কুয়েতি দিনার",QAR:"🇶🇦 কাতারি রিয়াল",GBP:"🇬🇧 ব্রিটিশ পাউন্ড",EUR:"🇪🇺 ইউরো"};
+ $("list").innerHTML=Object.keys(names).map(k=>`<div class="entry"><b>${names[k]}</b><br><span class="price">১ = ৳ ${bn((1/d.rates[k]).toFixed(2))}</span></div>`).join("")}catch(e){$("list").innerHTML="রেট এখন পাওয়া যাচ্ছে না"}}
+async function showNamaz(){hideAll();$("listPage").classList.remove("hidden");$("listTitle").textContent="🕌 নামাজ ও কিবলা";$("list").innerHTML="সময় লোড হচ্ছে...";
+ try{let t=(await(await fetch("https://api.aladhan.com/v1/timings?latitude=25.93&longitude=88.85&method=1")).json()).data.timings;const names={Fajr:"ফজর",Sunrise:"সূর্যোদয়",Dhuhr:"যোহর",Asr:"আসর",Maghrib:"মাগরিব",Isha:"এশা"};
+ $("list").innerHTML=Object.keys(names).map(k=>`<div class="entry"><b>${names[k]}</b> · <span class="price">${bn(t[k])}</span></div>`).join("")+"<p>কিবলা পশ্চিম দিকে সামান্য উত্তরে</p>"}catch(e){$("list").innerHTML="নামাজের সময় এখন পাওয়া যাচ্ছে না"}}
+let newsTab="local",newsCache={};
+const FEEDS={local:[["সব পত্রিকা","https://news.google.com/rss/search?q="+encodeURIComponent("নীলফামারী OR সৈয়দপুর OR ডোমার OR ডিমলা OR জলঢাকা OR কিশোরগঞ্জ")+"&hl=bn&gl=BD&ceid=BD:bn"]],
+national:[["প্রথম আলো","https://www.prothomalo.com/feed"],["জাগো নিউজ ২৪","https://www.jagonews24.com/rss/rss.xml"],["রাইজিংবিডি","https://www.risingbd.com/rss.xml"],["বাংলানিউজ২৪","https://www.banglanews24.com/rss/rss.xml"],["বিবিসি বাংলা","https://feeds.bbci.co.uk/bengali/rss.xml"]]};
+function ago(d){let s=(Date.now()-new Date(d))/1000;if(isNaN(s))return"";if(s<3600)return bn(Math.max(1,Math.floor(s/60)))+" মিনিট আগে";if(s<86400)return bn(Math.floor(s/3600))+" ঘণ্টা আগে";return bn(Math.floor(s/86400))+" দিন আগে"}
+function showNews(){hideAll();$("listPage").classList.remove("hidden");$("listTitle").innerHTML="📰 সংবাদ";
+ $("list").innerHTML=`<div style="display:flex;gap:6px;margin-bottom:10px"><button class="chip" data-ntab="local" onclick="setNewsTab('local')" style="flex:1">📍 নীলফামারীর খবর</button><button class="chip" data-ntab="national" onclick="setNewsTab('national')" style="flex:1">🇧🇩 সারাদেশের খবর</button><button onclick="newsCache={};loadNews()" style="width:auto;padding:9px 13px;border-radius:20px">🔄</button></div><div id="newsList"></div>`;
+ loadNews();scrollTo(0,0)}
+function setNewsTab(t){newsTab=t;loadNews()}
+async function loadNews(){let box=$("newsList");if(!box)return;
+ document.querySelectorAll("[data-ntab]").forEach(b=>b.classList.toggle("on",b.dataset.ntab==newsTab));
+ if(newsCache[newsTab])return drawNews(newsCache[newsTab]);
+ box.innerHTML='<p style="text-align:center;color:#777;padding:18px 0">খবর লোড হইতেছে...</p>';
+ let all=[];
+ for(let[name,url]of FEEDS[newsTab]){try{let j=await(await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url))).json();
+  if(j.status=="ok")all=all.concat(j.items.map(it=>({title:it.title,link:it.link,date:it.pubDate,img:it.thumbnail||"",source:name})))}catch(e){}}
+ all.sort((a,b)=>new Date(b.date)-new Date(a.date));newsCache[newsTab]=all.slice(0,40);drawNews(newsCache[newsTab])}
+function drawNews(list){let box=$("newsList");if(!box)return;
+ box.innerHTML=list.length?list.map(n=>`<a href="${esc(n.link)}" target="_blank" style="display:block;text-decoration:none;color:#111;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin-bottom:10px">${n.img?`<img src="${esc(n.img)}" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:9px" onerror="this.remove()">`:""}<b style="font-size:16px;line-height:1.5">${esc(n.title.replace(/\s*-\s*[^-]+$/,""))}</b><div style="color:#888;font-size:13px;margin-top:6px">📰 ${esc(n.source)} · ${ago(n.date)}</div></a>`).join("")
+ :'<p style="text-align:center;color:#777;padding:18px 0">এখন খবর পাওয়া যাইতেছে না।<br>ইন্টারনেট চেক কইরা আবার ঢোকো।</p>'}
+function showBazaar(){hideAll();$("bazaarPage").classList.remove("hidden");drawProducts();scrollTo(0,0)}
+function drawProducts(){
+ let pcats=["সব","খাদ্য","ইলেকট্রনিক্স","খেলাধুলা","পোশাক","কৃষি","অন্যান্য"];
+ $("pBar").innerHTML=pcats.map(c=>`<button class="chip ${c==pCatFilter?"on":""}" onclick="pCatFilter='${c}';drawProducts()">${c}</button>`).join("");
+ let admin=localStorage.getItem("isAdmin")=="1";
+ let list=products.map((p,i)=>({p,i})).filter(x=>pCatFilter=="সব"||(x.p.cat||"খাদ্য")==pCatFilter);
+ $("productList").innerHTML=list.length?list.map(({p,i})=>`<div class="ecard"><b>${esc(p.title)}</b> <span style="background:#eee;border-radius:10px;padding:2px 8px;font-size:12px">${esc(p.cat||"খাদ্য")}</span><br><span class="price">৳ ${bn(p.price)}</span><br>${esc(p.area||"")}<div class="callrow"><a href="tel:${esc(p.phone)}" style="background:#059669">📞 ${bn(p.phone)}</a></div>${admin?`<div style="margin-top:8px"><button class="small" onclick="editProduct(${i})">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delProduct(${i})">🗑️ ডিলিট</button></div>`:""}</div>`).join("")
+ :'<p style="text-align:center;color:#777;padding:18px 0">এই ক্যাটাগরিতে এখনো পণ্য নাই</p>'}
+async function saveProduct(){
+ let data={title:$("pTitle").value.trim(),cat:$("pCat").value,price:$("pPrice").value.trim(),phone:$("pPhone").value.trim(),area:$("pArea").value.trim()};
+ if(!data.title||!data.price||!data.phone)return alert("পণ্যের নাম, দাম আর মোবাইল নম্বর দাও");
+ if(editingProductId){await db.collection("products").doc(editingProductId).update(data);editingProductId=null;alert("এডিট হইছে")}
+ else{data.time=Date.now();await db.collection("products").add(data);alert("পণ্য যোগ হইছে, এখন সবার ফোনে দেখাবে")}
+ $("pTitle").value=$("pPrice").value=$("pPhone").value=$("pArea").value="";$("pForm").style.display="none"}
+function editProduct(i){let p=products[i];if(!p)return;editingProductId=p.id;$("pForm").style.display="block";$("pTitle").value=p.title||"";$("pCat").value=p.cat||"খাদ্য";$("pPrice").value=p.price||"";$("pPhone").value=p.phone||"";$("pArea").value=p.area||"";$("pForm").scrollIntoView({behavior:"smooth"})}
+async function delProduct(i){if(!confirm("পণ্যটা মুইছা ফেলবা?"))return;if(products[i]&&products[i].id)await db.collection("products").doc(products[i].id).delete()}
+function startQuiz(){if(localStorage.getItem("quizDay")==new Date().toDateString())return alert("আজকের কুইজ খেলা হয়ে গেছে");qi=0;score=0;hideAll();$("quizPage").classList.remove("hidden");showQ()}
+function showQ(){$("qTitle").textContent="প্রশ্ন "+bn(qi+1)+" / "+bn(quiz.length);$("qText").textContent=quiz[qi].q;$("qOpts").innerHTML=quiz[qi].o.map((o,i)=>`<button class="gray" onclick="answer(${i})">${o}</button>`).join("")}
+function answer(i){if(i==quiz[qi].a){score++;alert("ঠিক উত্তর!")}else alert("ভুল উত্তর");qi++;if(qi<quiz.length)showQ();else{localStorage.setItem("quizDay",new Date().toDateString());addCoins(score*5);alert("কুইজ শেষ! পাইছেন "+bn(score*5)+" কয়েন");showProfile()}}
+function openAdmin(){if(prompt("অ্যাডমিন পাসওয়ার্ড দিন")!="1234")return alert("পাসওয়ার্ড ভুল");localStorage.setItem("isAdmin","1");hideAll();$("adminPage").classList.remove("hidden");$("cat").innerHTML=cats.map(c=>`<option>${c}</option>`).join("");renderAdmin();scrollTo(0,0)}
+function saveNotice(){if(!$("noticeInput").value)return alert("নোটিশ লিখুন");localStorage.setItem("notice",$("noticeInput").value);alert("নোটিশ সেভ হয়ে গেছে")}
+async function saveEntry(){if(!$("name").value||!$("phone").value)return alert("নাম আর ফোন নম্বর দিন");
+ await db.collection("entries").add({cat:$("cat").value,name:$("name").value,phone:$("phone").value,area:$("area").value,created:Date.now()});
+ $("name").value=$("phone").value=$("area").value="";alert("সেভ হয়ে গেছে, এখন সবার ফোনে দেখাবে")}
+async function editEntry(i){let e=entries[i];if(!e)return;$("cat").value=e.cat;$("name").value=e.name||"";$("phone").value=e.phone||"";$("area").value=e.area||"";if(e.id)await db.collection("entries").doc(e.id).delete();alert("তথ্য উপরে উঠছে, ঠিক কইরা আবার সেভ করুন");scrollTo(0,0)}
+async function delEntry(i){if(!confirm("মুইছা ফেলবা?"))return;if(entries[i]&&entries[i].id)await db.collection("entries").doc(entries[i].id).delete()}
+function renderAdmin(){let box=$("adminList");if(!box)return;let list=entries.filter(e=>!e.deleted);box.innerHTML=list.length?list.map(e=>{let i=entries.indexOf(e);return `<div class="entry"><b>${esc(e.name)}</b> (${esc(e.cat)})<br>${bn(e.phone||"")} · ${esc(e.area||"")}<br><button class="small" onclick="editEntry(${i})">এডিট</button> <button class="small" style="background:#e53935" onclick="delEntry(${i})">ডিলিট</button></div>`}).join(""):"এখনো তথ্য যোগ হয় নাই"}
+$("search").oninput=e=>{let q=e.target.value.trim();if(!q)return renderHome();let found=cats.filter(c=>c.includes(q));
+ $("home").innerHTML=`<div class="card"><h2>খোঁজার ফলাফল</h2><div class="grid">${found.map(c=>`<div class="item" onclick="openCat('${c}')"><div class="icon">🔎</div>${c}</div>`).join("")||"কিছু পাওয়া যায় নাই"}</div></div>`};
+db.collection("entries").onSnapshot(snap=>{entries=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();if(curCat&&!$("listPage").classList.contains("hidden")&&$("catList"))drawCat()});
+db.collection("products").onSnapshot(snap=>{products=snap.docs.map(d=>({id:d.id,...d.data()}));if(!$("bazaarPage").classList.contains("hidden"))drawProducts()});
+renderHome();loadWeather();
+</script></body></html>
