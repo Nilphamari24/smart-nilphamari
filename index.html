@@ -365,7 +365,66 @@ window.editEntry = async function(i) {
   };
   drawProducts();
 })();
-        </script>      
+        </script>    
+ <script>
+(function(){
+var curCat="",editingId=null,lastSig="";
+var esc=function(s){return String(s||"").replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var iconOf=function(cat){for(var s in sections)for(var i=0;i<sections[s].length;i++)if(sections[s][i][1]==cat)return sections[s][i][0];return "📌"};
+var oldOpenAdmin=window.openAdmin;
+window.openAdmin=function(){if(prompt("অ্যাডমিন পাসওয়ার্ড দিন")!="1234")return alert("পাসওয়ার্ড ভুল");localStorage.setItem("isAdmin","1");hideAll();$("adminPage").classList.remove("hidden");$("cat").innerHTML=cats.map(function(c){return "<option>"+c+"</option>"}).join("");renderAdmin()};
+function items(){return curCat=="জরুরি নম্বর"?emergency:entries.filter(function(e){return e.cat==curCat})}
+function draw(){
+ var q=($("catSearch")?$("catSearch").value:"").trim();
+ var admin=localStorage.getItem("isAdmin")=="1";
+ var list=items().filter(function(e){return !q||(e.name+" "+e.phone+" "+e.area).includes(q)});
+ $("catCount").textContent="মোট "+bn(list.length)+" টা তথ্য";
+ $("catList").innerHTML=list.length?list.map(function(e){
+  var idx=entries.indexOf(e);
+  var ph=String(e.phone||"").replace(/[^0-9]/g,"");
+  var wa=ph.length>=11?'<a href="https://wa.me/88'+ph.slice(-11)+'" target="_blank" style="flex:1;text-align:center;background:#25d366;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold">💬 WhatsApp</a>':"";
+  return '<div style="background:#f0fdf7;border:1px solid #bbf7d0;border-radius:14px;padding:13px;margin-bottom:10px">'
+  +'<b style="font-size:17px">'+esc(e.name)+'</b>'
+  +(e.area?'<div style="color:#555;margin:4px 0">📍 '+esc(e.area)+'</div>':"")
+  +'<div style="display:flex;gap:8px;margin-top:9px"><a href="tel:'+esc(e.phone)+'" style="flex:1;text-align:center;background:#059669;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold">📞 '+bn(e.phone)+'</a>'+wa+'</div>'
+  +(admin&&idx>=0?'<div style="margin-top:8px"><button class="small" onclick="editCatEntry('+idx+')">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delCatEntry('+idx+')">🗑️ ডিলিট</button></div>':"")
+  +'</div>'}).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এখনো তথ্য নাই।<br>উপরে লাল বাটনে চাপ দিয়া প্রথম তথ্যটা যোগ করো।</p>';
+}
+window.toggleCatForm=function(){var f=$("catForm");f.style.display=f.style.display=="none"?"":"none";if(f.style.display=="")f.scrollIntoView({behavior:"smooth"})};
+window.saveCatEntry=async function(){
+ var name=$("cName").value.trim(),phone=$("cPhone").value.trim(),area=$("cArea").value.trim();
+ if(!name||!phone)return alert("নাম আর ফোন নম্বর দাও");
+ if(editingId){await db.collection("entries").doc(editingId).update({name:name,phone:phone,area:area});editingId=null;alert("এডিট হইছে")}
+ else{await db.collection("entries").add({cat:curCat,name:name,phone:phone,area:area,time:Date.now()});alert("যোগ হইছে, এখন সবার ফোনে দেখাবে")}
+ $("cName").value=$("cPhone").value=$("cArea").value="";$("catForm").style.display="none";
+};
+window.editCatEntry=function(i){var e=entries[i];if(!e)return;editingId=e.id;$("catForm").style.display="";$("cName").value=e.name||"";$("cPhone").value=e.phone||"";$("cArea").value=e.area||"";$("catForm").scrollIntoView({behavior:"smooth"});alert("তথ্য উপরে উঠছে, ঠিক কইরা সেভ করো")};
+window.delCatEntry=async function(i){if(!confirm("তথ্যটা মুইছা ফেলবা?"))return;if(entries[i]&&entries[i].id)await db.collection("entries").doc(entries[i].id).delete()};
+var oldOpenCat=window.openCat;
+window.openCat=function(cat){
+ if(["কুইজ","বাজার ও কেনাবেচা","প্রবাসী টাকার রেট","নামাজ ও কিবলা","আবহাওয়া"].includes(cat))return oldOpenCat(cat);
+ curCat=cat;editingId=null;
+ hideAll();$("listPage").classList.remove("hidden");
+ $("listTitle").innerHTML=iconOf(cat)+" "+esc(cat);
+ var canAdd=cat!="জরুরি নম্বর"&&cat!="নোটিশ";
+ $("list").innerHTML=
+ (canAdd?'<button onclick="toggleCatForm()" style="display:block;width:auto;font-size:14px;padding:7px 12px;margin:0 0 10px auto;background:#e53935;border-radius:8px">+ যোগ করুন</button>'
+ +'<div id="catForm" style="display:none;background:#fff7ed;border:1px solid #fed7aa;border-radius:14px;padding:12px;margin-bottom:12px">'
+ +'<b>'+esc(cat)+' এ তথ্য যোগ করুন</b>'
+ +'<input id="cName" placeholder="নাম"><input id="cPhone" placeholder="ফোন নম্বর" type="tel"><input id="cArea" placeholder="এলাকা / বিবরণ">'
+ +'<button onclick="saveCatEntry()">সেভ করুন</button></div>':"")
+ +'<input id="catSearch" placeholder="🔎 এই পেজে খুঁজুন..." oninput="drawCat()">'
+ +'<p id="catCount" style="color:#666;margin:4px 0 10px"></p><div id="catList"></div>'
+ +(cat=="নোটিশ"?'<div class="notice">📢 <span>'+esc(localStorage.getItem("notice")||"নতুন নোটিশ নাই")+'</span></div>':"");
+ window.drawCat=draw;draw();scrollTo(0,0);
+};
+setInterval(function(){
+ if($("listPage").classList.contains("hidden")||!curCat||!$("catList"))return;
+ var sig=curCat+"|"+items().map(function(e){return e.id+e.name+e.phone+e.area}).join(",");
+ if(sig!=lastSig){lastSig=sig;draw()}
+},800);
+})();
+ </script>
 
          
          
