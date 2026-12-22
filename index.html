@@ -255,6 +255,7 @@ $("search").oninput=e=>{let q=e.target.value.trim();if(!q)return renderHome();le
 db.collection("entries").onSnapshot(snap=>{entries=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();if(curCat&&!$("listPage").classList.contains("hidden")&&$("catList"))drawCat()});
 db.collection("products").onSnapshot(snap=>{products=snap.docs.map(d=>({id:d.id,...d.data()}));if(!$("bazaarPage").classList.contains("hidden"))drawProducts()});
 renderHome();loadWeather();
+let _oa=openAdmin;openAdmin=function(){_oa();if(!$("chairman"))[["chairman","চেয়ারম্যানের নাম"],["secretary","সচিবের নাম"],["dafadar","দফাদারের নাম"],["upazila","কোন উপজেলা"],["address","ঠিকানা"]].forEach(function(x){let i=document.createElement("input");i.id=x[0];i.placeholder=x[1];$("area").parentNode.insertBefore(i,$("area").nextSibling)})};let _se=saveEntry;saveEntry=async function(){let p=[];if($("chairman").value)p.push("চেয়ারম্যান: "+$("chairman").value);if($("secretary").value)p.push("সচিব: "+$("secretary").value);if($("dafadar").value)p.push("দফাদার: "+$("dafadar").value);if($("upazila").value)p.push($("upazila").value+" উপজেলা");if($("address").value)p.push($("address").value);if($("area").value)p.push($("area").value);$("area").value=p.join(" · ");if(!$("phone").value)$("phone").value="333";await _se();$("chairman").value=$("secretary").value=$("dafadar").value=$("upazila").value=$("address").value=""};
 </script></body></html>
 <script>
 sections["নাগরিক সেবা"].push(["⚖️","আইনি সহায়তা"]);
