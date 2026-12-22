@@ -145,7 +145,7 @@ function openCat(cat){
  if(cat=="আবহাওয়া"){showHome();return alert(weatherText.replace(/<[^>]+>/g," "))}
  curCat=cat;curSub="সব";editingId=null;editingSeed=null;
  hideAll();$("listPage").classList.remove("hidden");$("listTitle").innerHTML=iconOf(cat)+" "+esc(cat);
- let canAdd=cat!="জরুরি নম্বর"&&cat!="নোটিশ";
+ let canAdd=localStorage.getItem("isAdmin")=="1"&&cat!="জরুরি নম্বর"&&cat!="নোটিশ";
  let form="";
  if(cat=="ট্রেন সূচি")form=`<input id="fName" placeholder="ট্রেনের নাম"><input id="fRoute" placeholder="কোথা থেকে কোথায়"><input id="fTime" placeholder="কখন যাবে (যেমন: সকাল ৭টা)"><input id="fFare" placeholder="ভাড়া কত টাকা" type="number">`;
  else if(cat=="বাস সূচি")form=`<input id="fName" placeholder="বাসের নাম"><input id="fRoute" placeholder="কোথা থেকে কোথায়"><input id="fTime" placeholder="কখন যাবে (যেমন: রাত ৯টা)"><input id="fFare" placeholder="ভাড়া কত টাকা" type="number"><input id="fPhone" placeholder="টিকিটের ফোন নম্বর" type="tel">`;
