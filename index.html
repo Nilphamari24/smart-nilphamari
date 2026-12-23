@@ -329,4 +329,55 @@ const JOBFEEDS={local:"https://news.google.com/rss/search?q="+encodeURIComponent
 function showJobs(){hideAll();$("listPage").classList.remove("hidden");$("listTitle").innerHTML="💼 চাকরির বিজ্ঞপ্তি";$("list").innerHTML=`<div style="display:flex;gap:6px;margin-bottom:10px"><button class="chip" data-jtab="local" onclick="jobTab='local';loadJobs()" style="flex:1">📍 নীলফামারীর চাকরি</button><button class="chip" data-jtab="govt" onclick="jobTab='govt';loadJobs()" style="flex:1">🇧🇩 সরকারি চাকরি</button><button onclick="jobCache={};loadJobs()" style="width:auto;padding:9px 13px;border-radius:20px">🔄</button></div><div id="jobList"></div>`;loadJobs();scrollTo(0,0)}
 async function loadJobs(){let box=$("jobList");if(!box)return;document.querySelectorAll("[data-jtab]").forEach(b=>b.classList.toggle("on",b.dataset.jtab==jobTab));if(jobCache[jobTab])return drawJobs(jobCache[jobTab]);box.innerHTML='<p style="text-align:center;color:#777;padding:18px 0">চাকরির খবর লোড হইতেছে...</p>';let all=[];try{let j=await(await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(JOBFEEDS[jobTab]))).json();if(j.status=="ok")all=j.items.map(it=>({title:it.title,link:it.link,date:it.pubDate,img:it.thumbnail||""}))}catch(e){}jobCache[jobTab]=all.slice(0,40);drawJobs(jobCache[jobTab])}
 function drawJobs(list){let box=$("jobList");if(!box)return;box.innerHTML=list.length?list.map(n=>`<a href="${esc(n.link)}" target="_blank" style="display:block;text-decoration:none;color:#111;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin-bottom:10px">${n.img?`<img src="${esc(n.img)}" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:9px" onerror="this.remove()">`:""}<b style="font-size:16px;line-height:1.5">${esc(n.title.replace(/\s*-\s*[^-]+$/,""))}</b><div style="color:#888;font-size:13px;margin-top:6px">💼 ${ago(n.date)} · বিস্তারিত দেখতে চাপ দাও</div></a>`).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এখন চাকরির খবর পাওয়া যাইতেছে না।<br>ইন্টারনেট চেক কইরা আবার ঢোকো।</p>'}</script></body></html>
-
+<script>
+let docPhoto="";
+setInterval(function(){
+ if(curCat!="ডাক্তার"||!$("fName")||$("fDegree"))return;
+ $("fName").placeholder="২. ডাক্তারের নাম";
+ $("fPhone").placeholder="৫. যোগাযোগের জন্য ফোন নম্বর";
+ $("fArea").style.display="none";
+ let box=$("fName").parentNode;
+ let p=document.createElement("input");p.type="file";p.accept="image/*";p.id="fPhoto";
+ p.onchange=function(){let f=p.files[0];if(!f)return;let img=new Image();img.onload=function(){let c=document.createElement("canvas");let s=Math.min(1,300/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);docPhoto=c.toDataURL("image/jpeg",0.7);alert("ছবি নেওয়া হইছে")};img.src=URL.createObjectURL(f)};
+ box.insertBefore(p,$("fName"));
+ let lb=document.createElement("b");lb.textContent="১. ছবি দিন";box.insertBefore(lb,p);
+ [["fDegree","৩. ডিগ্রি ও কোন কোন রোগের রোগী দেখেন"],["fWhere","৪. কোথায় বসেন ও কোন সময় রোগী দেখেন"]].forEach(function(x){
+  let i=document.createElement("input");i.id=x[0];i.placeholder=x[1];box.insertBefore(i,$("fPhone"))});
+ let btn=box.querySelector("button");if(btn)btn.onclick=saveDoctor;
+},500);
+async function saveDoctor(){
+ let data={cat:"ডাক্তার",name:$("fName").value.trim(),phone:$("fPhone").value.trim(),
+ degree:$("fDegree").value.trim(),whereTime:$("fWhere").value.trim(),photo:docPhoto};
+ data.area=data.degree+" · "+data.whereTime;
+ if(!data.name||!data.phone)return alert("নাম আর ফোন নম্বর দাও");
+ if(editingId){await db.collection("entries").doc(editingId).update(data);editingId=null;alert("এডিট হইছে")}
+ else{
+  if(editingSeed&&editingSeed.name!=data.name)await db.collection("entries").add({cat:editingSeed.cat,name:editingSeed.name,deleted:true,created:Date.now()});
+  data.created=Date.now();await db.collection("entries").add(data);alert("যোগ হইছে, এখন সবার ফোনে দেখাবে");editingSeed=null}
+ docPhoto="";openCat("ডাক্তার")}
+function editDoctor(i){let e=window._list[i];if(!e)return;editingId=e.id||null;editingSeed=e.seed?{cat:e.cat,name:e.name}:null;
+ $("cForm").style.display="block";$("fName").value=e.name||"";$("fPhone").value=e.phone||"";
+ if($("fDegree"))$("fDegree").value=e.degree||e.area||"";
+ if($("fWhere"))$("fWhere").value=e.whereTime||"";docPhoto=e.photo||"";
+ $("cForm").scrollIntoView({behavior:"smooth"});alert("তথ্য উপরে উঠছে, ঠিক কইরা সেভ করো")}
+let _dc=drawCat;
+drawCat=function(){
+ if(curCat!="ডাক্তার")return _dc();
+ let q=($("catSearch")?$("catSearch").value:"").trim(),admin=localStorage.getItem("isAdmin")=="1";
+ let list=allEntries().filter(e=>e.cat=="ডাক্তার")
+ .filter(e=>!q||(e.name+" "+(e.phone||"")+" "+(e.area||"")).includes(q))
+ .sort((a,b)=>(a.created||0)-(b.created||0));
+ window._list=list;
+ $("catCount").textContent="মোট "+bn(list.length)+" টা তথ্য";
+ $("catList").innerHTML=list.length?list.map(function(e,i){
+  let ph=String(e.phone||"").replace(/[^0-9]/g,"");
+  return `<div class="ecard" style="text-align:center">
+  ${e.photo?`<img src="${e.photo}" style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #059669">`:`<div style="font-size:60px">👨‍⚕️</div>`}
+  <div><b style="font-size:18px">${esc(e.name)}</b></div>
+  ${e.degree||e.area?`<div style="color:#444;margin:5px 0">🎓 ${esc(e.degree||e.area)}</div>`:""}
+  ${e.whereTime?`<div style="color:#555;margin:5px 0">📍 ${esc(e.whereTime)}</div>`:""}
+  ${e.phone?`<div class="callrow"><a href="tel:${esc(e.phone)}" style="background:#059669">📞 ${bn(e.phone)}</a>${ph.length>=11?`<a href="https://wa.me/88${ph.slice(-11)}" target="_blank" style="background:#25d366">💬 WhatsApp</a>`:""}</div>`:""}
+  ${admin?`<div style="margin-top:8px"><button class="small" onclick="editDoctor(${i})">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delCatEntry(${i})">🗑️ ডিলিট</button></div>`:""}
+  </div>`}).join("")
+  :'<p style="text-align:center;color:#777;padding:18px 0">এখনো তথ্য নাই।</p>'};
+</script>
