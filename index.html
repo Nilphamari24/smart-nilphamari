@@ -464,4 +464,13 @@ else{alert('ব্রাউজারের উপরের তিন ডট (⋮
 };
 if(window.matchMedia('(display-mode: standalone)').matches){b.style.display='none';}
 })();
+   </script><script>
+setTimeout(function(){
+document.querySelectorAll('button').forEach(function(b){
+if(b.textContent.indexOf('অ্যাপ ইনস্টল')>-1){
+b.textContent='📲 ইনস্টল';
+b.style.cssText='position:fixed;top:16px;right:14px;left:auto;transform:none;z-index:9999;background:#fff;color:#0a7d3b;border:none;padding:8px 14px;border-radius:20px;font-size:14px;font-weight:bold;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer';
+}
+});
+},300);
    </script></body></html>
