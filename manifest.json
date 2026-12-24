@@ -1,0 +1,15 @@
+{
+  "name": "স্মার্ট নীলফামারী",
+  "short_name": "স্মার্ট নীলফামারী",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a7d3b",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/854/854878.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
