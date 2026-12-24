@@ -36,8 +36,12 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-
 .ecard{background:#f0fdf7;border:1px solid #bbf7d0;border-radius:14px;padding:13px;margin-bottom:10px}
 .callrow{display:flex;gap:8px;margin-top:9px}
 .callrow a{flex:1;text-align:center;color:#fff;padding:9px;border-radius:10px;text-decoration:none;font-weight:bold}
+#ticker{background:#b91c1c;color:#fff;border-radius:12px;padding:8px 10px;margin-bottom:10px;overflow:hidden;white-space:nowrap;font-size:15px;line-height:1.8}
+#ticker span{display:inline-block;padding-left:100%;animation:tick 60s linear infinite}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
 </style></head><body>
 <header><h1>Smart Nilphamari</h1><p id="greet">নীলফামারীর সব সেবা এক জায়গায়</p>
+<div id="ticker">🔥 <span>গরম খবর লোড হইতেছে...</span></div>
 <input class="search" id="search" placeholder="সেবা খুঁজুন..."></header>
 <main id="home"></main>
 <main id="listPage" class="hidden"><button onclick="showHome()">← ফিরে যান</button>
@@ -67,6 +71,10 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-
 <main id="adminPage" class="hidden"><button onclick="showProfile()">← ফিরে যান</button>
 <div class="card" style="margin-top:14px"><h2>📢 নোটিশ বদলান</h2>
 <input id="noticeInput" placeholder="নতুন নোটিশ লিখুন"><button onclick="saveNotice()">নোটিশ সেভ করুন</button></div>
+<div class="card"><h2>🔥 চলন্ত লেখা বদলান</h2>
+<input id="tickerInput" placeholder="যেমন: মহান বিজয় দিবসের শুভেচ্ছা">
+<button onclick="saveTicker()">চলন্ত লেখা সেভ করুন</button>
+<p style="color:#666">খালি রাখলে গরম খবর চলবে</p></div>
 <div class="card"><h2>তথ্য যোগ করুন</h2><select id="cat"></select>
 <input id="name" placeholder="নাম"><input id="phone" placeholder="ফোন নম্বর / তথ্য">
 <input id="area" placeholder="এলাকা / বিবরণ"><button onclick="saveEntry()">সেভ করুন</button></div>
@@ -87,7 +95,7 @@ const sections={
 "দ্রুত সেবা":[["🚆","ট্রেন সূচি"],["🚌","বাস সূচি"],["🚐","গাড়ি ভাড়া"],["🌦️","আবহাওয়া"]],
 "জরুরি সেবা ও স্বাস্থ্য":[["🩸","রক্ত খুঁজুন"],["👨‍⚕️","ডাক্তার"],["🏥","হাসপাতাল"],["🚑","অ্যাম্বুলেন্স"],["🚒","ফায়ার সার্ভিস"],["👮","থানা ও পুলিশ"],["💊","ফার্মেসী"],["☎️","জরুরি নম্বর"]],
 "শিক্ষা ও কুইজ":[["🏫","শিক্ষা প্রতিষ্ঠান"],["📋","রেজাল্ট"],["🎓","বৃত্তি"],["📚","লাইব্রেরি"],["🧠","কুইজ"],["👩‍🏫","টিউশন"]],
-"নাগরিক সেবা":[["🏛️","সরকারি অফিস"],["🏘️","ইউনিয়ন ও পৌরসভা"],["🛍️","বাজার দর"],["📢","নোটিশ"],["💼","চাকরি"],["🔧","মিস্ত্রি"],["📞","হেল্পলাইন"],["✍️","অভিযোগ"]],
+"নাগরিক সেবা":[["🏛️","সরকারি অফিস"],["🏘️","ইউনিয়ন ও পৌরসভা"],["🛍️","বাজার দর"],["📢","নোটিশ"],["💼","চাকরি"],["🔧","মিস্ত্রি"],["📞","হেল্পলাইন"],["✍️","অভিযোগ"],["⚖️","আইনি সহায়তা"]],
 "যাতায়াত":[["🎫","ট্রেন টিকিট"],["🚌","বাস টিকিট"],["🚐","গাড়ি ভাড়া"],["📦","কুরিয়ার"],["🏨","হোটেল"],["🍛","খাবার"]],
 "বাজার ও কেনাবেচা":[["🏪","দোকান"],["🌾","কৃষি পণ্য"],["🐄","গরু ছাগল"]],
 "ধর্মীয় ও অন্যান্য":[["🕌","নামাজ ও কিবলা"],["📜","কাজী অফিস"],["🤲","দোয়া"],["⚽","খেলাধুলা"],["🎭","সংস্কৃতি"],["📰","সংবাদ"]]};
@@ -95,16 +103,24 @@ const cats=[...new Set(Object.values(sections).flat().map(x=>x[1]))];
 const emergency=[["জাতীয় জরুরি সেবা","999","পুলিশ, ফায়ার, অ্যাম্বুলেন্স"],["ফায়ার সার্ভিস হটলাইন","102","আগুন লাগলে"],["সরকারি তথ্য সেবা","333","সব সরকারি তথ্য"],["স্বাস্থ্য বাতায়ন","16263","ডাক্তারের পরামর্শ"],["নারী ও শিশু নির্যাতন","109","সাহায্যের জন্য"],["শিশু সহায়তা","1098","শিশুদের জন্য"],["দুর্নীতি দমন কমিশন","106","অভিযোগ জানান"],["কৃষি কল সেন্টার","16123","কৃষি পরামর্শ"],["বিদ্যুৎ অভিযোগ","16999","বিদ্যুৎ সমস্যা"],["ভূমি সেবা","16122","জমির তথ্য"]].map(x=>({cat:"জরুরি নম্বর",name:x[0],phone:x[1],area:x[2],seed:1}));
 const quiz=[{q:"নীলফামারী কোন বিভাগে?",o:["রংপুর","ঢাকা","খুলনা","সিলেট"],a:0},{q:"নীলফামারীর বিখ্যাত ইপিজেডের নাম কী?",o:["মংলা","উত্তরা","আদমজী","কর্ণফুলী"],a:1},{q:"নীলফামারীতে কয়টি উপজেলা আছে?",o:["৪টি","৫টি","৬টি","৮টি"],a:2},{q:"সৈয়দপুর কোন জেলায়?",o:["রংপুর","দিনাজপুর","নীলফামারী","কুড়িগ্রাম"],a:2},{q:"বাংলাদেশের জাতীয় ফল কোনটি?",o:["আম","কাঁঠাল","লিচু","কলা"],a:1}];
 let SEED=[];
-function S(cat,name,phone,area){SEED.push({cat,name,phone,area,seed:1})}
-[["জেলা হাসপাতাল ব্লাড ব্যাংক","01797204753","নীলফামারী সদর"],["বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি","01811458537","রক্তের জন্য হটলাইন"],["কোয়ান্টাম স্বেচ্ছা রক্তদান","01714010869","স্বেচ্ছাসেবী সংগঠন"],["সন্ধানী","16263","মেডিকেল কলেজভিত্তিক সংগঠন"],["বাঁধন","16263","স্বেচ্ছায় রক্তদাতা সংগঠন"]].forEach(x=>S("রক্ত খুঁজুন",...x));
-[["ডা. আব্দুর রহিম","হাড় ও জয়েন্ট"],["ডা. ফাহিম কিস্তয়ার","চর্ম ও যৌনরোগ"],["ডা. মো. রাশেদুল ইসলাম","নাক কান গলা"],["ডা. মো. আসাদ আলম","মেডিসিন ও হৃদরোগ"],["ডা. মো. আসাদুজ্জামান","মেডিসিন ও স্নায়ুরোগ"],["ডা. কনক চন্দ্র রায়","মেডিসিন"],["ডা. ওবায়দা নাসনীন মুক্তা","গাইনি ও প্রসূতি"],["ডা. মো. নূরুজ্জামান মিয়া","কিডনি ও মূত্ররোগ"],["ডা. মো. মোস্তফা কামাল রউফ","মেডিসিন, ডায়াবেটিস ও স্নায়ু"]].forEach(d=>S("ডাক্তার",d[0],"01733077000",d[1]+" · এ আর হাসপাতাল, সদর"));
-S("ডাক্তার","ডা. মো. জাহিদ হাসান","01324061010","নাক কান গলা · ডোমার পপুলার হাসপাতাল");
-[["নীলফামারী জেলা হাসপাতাল (২৫০ শয্যা)","01797204753","নীলফামারী সদর"],["উপজেলা স্বাস্থ্য কমপ্লেক্স, ডিমলা","01701248728","ডিমলা"],["উপজেলা স্বাস্থ্য কমপ্লেক্স, ডোমার","01762896279","ডোমার"],["উপজেলা স্বাস্থ্য কমপ্লেক্স, সৈয়দপুর","16263","সৈয়দপুর"],["উপজেলা স্বাস্থ্য কমপ্লেক্স, জলঢাকা","16263","জলঢাকা"],["উপজেলা স্বাস্থ্য কমপ্লেক্স, কিশোরগঞ্জ","16263","কিশোরগঞ্জ"],["এ আর জেনারেল হাসপাতাল","01733077000","সদর হাসপাতাল রোড, সদর"],["ডোমার পপুলার হাসপাতাল","01324061010","বনওয়ারী মোড়, ডোমার"],["সিটি কমিউনিটি হাসপাতাল","16263","সৈয়দপুর"],["মরিয়ম আই হসপিটাল","16263","চোখের হাসপাতাল, সৈয়দপুর"],["স্বাস্থ্য বাতায়ন","16263","২৪ ঘণ্টা ডাক্তারের পরামর্শ"]].forEach(x=>S("হাসপাতাল",...x));
+function S(cat,name,phone,area,degree){SEED.push({cat,name,phone,area,degree:degree||"",seed:1})}
+ [["জেলা হাসপাতাল ব্লাড ব্যাংক","01797204753","নীলফামারী সদর"],["বাংলাদেশ রেড ক্রিসেন্ট সোসাইটি","01811458537","রক্তের জন্য হটলাইন"],["কোয়ান্টাম স্বেচ্ছা রক্তদান","01714010869","স্বেচ্ছাসেবী সংগঠন"],["সন্ধানী","16263","মেডিকেল কলেজভিত্তিক সংগঠন"],["বাঁধন","16263","স্বেচ্ছায় রক্তদাতা সংগঠন"]].forEach(x=>S("রক্ত খুঁজুন",...x));
+[["ডা. মো. খুরশিদুল ইসলাম","01701248347","উপজেলা স্বাস্থ্য ও পরিবার পরিকল্পনা কর্মকর্তা · নীলফামারী সদর উপজেলা স্বাস্থ্য কমপ্লেক্স"],["ডা. মো. মীর হোসেন","01730324687","উপজেলা স্বাস্থ্য ও পরিবার পরিকল্পনা কর্মকর্তা · সৈয়দপুর উপজেলা স্বাস্থ্য কমপ্লেক্স"],["ডা. নন্দ সেন গুপ্ত","01769961702","উপজেলা স্বাস্থ্য ও পরিবার পরিকল্পনা কর্মকর্তা · জলঢাকা উপজেলা স্বাস্থ্য কমপ্লেক্স (৫০ শয্যা)"],["ডা. মো. রাশেদুজ্জামান","01730324684","উপজেলা স্বাস্থ্য ও পরিবার পরিকল্পনা কর্মকর্তা · ডোমার উপজেলা স্বাস্থ্য কমপ্লেক্স (৫০ শয্যা)"],["ডা. আবু হেনা মোস্তফা কামাল","01769961700","উপজেলা স্বাস্থ্য ও পরিবার পরিকল্পনা কর্মকর্তা · ডিমলা উপজেলা স্বাস্থ্য কমপ্লেক্স (৫০ শয্যা)"],["ডা. নীল রতন দেব","01730324686","উপজেলা স্বাস্থ্য ও পরিবার পরিকল্পনা কর্মকর্তা · কিশোরগঞ্জ উপজেলা স্বাস্থ্য কমপ্লেক্স (৫০ শয্যা)"]].forEach(x=>S("ডাক্তার",...x));
+[["ডা. আশেকুর রহমান (তুলতুল)","হৃদরোগ"],["ডা. মো. আসাদুজ্জামান (আসাদ)","নিউরোমেডিসিন"],["ডা. সামিউর রহমান শাহ","মেডিসিন ও গ্যাস্ট্রোলিভার"],["ডা. মো. মনিরুজ্জামান (মনি)","গাইনি"],["ডা. মুহাম্মদ লিটন খন্দকার","নাক-কান-গলা"],["ডা. মো. রেজাউল আলম","চর্ম ও যৌনরোগ"],["ডা. মারিয়াম বেগম মেরি","গাইনি"],["ডা. রূপায়ণ দাস","অর্থোপেডিক"],["ডা. আনসার আলী","চক্ষু"],["ডা. আব্দুল আওয়াল","শিশু ও মেডিসিন"],["ডা. শাহরিয়ার আহমেদ শাকিল","অর্থোপেডিক ও ব্যথা"],["ডা. মিনহাজ উদ্দিন রাজিব","জেনারেল সার্জারি"]].forEach(d=>S("ডাক্তার",d[0],"01733077000",d[1]+" · এ.আর জেনারেল হাসপাতাল, সদর"));
+[["ডা. খন্দকার মো. আরিফ হাসনাত","মেডিসিন ও ক্যানসার"],["ডা. মো. জুলফিকার আলী সিদ্দিকী","সার্জারি ও ইউরোলজি"],["ডা. রুমানা আফরোজ","গাইনি ও প্রসূতি"],["ডা. মো. মেহফুজ আলী","মেডিসিন ও হৃদরোগ"]].forEach(d=>S("ডাক্তার",d[0],"01324443301",d[1]+" · গ্রিন সাইন হাসপাতাল এন্ড ডায়াগনস্টিক ল্যাব, সদর"));
+[["ডা. আশুরলতা রায়","FCPS","গাইনি · ইউনাইটেড আল্ট্রাসাউন্ড অ্যান্ড ডায়াগনস্টিক সেন্টার, সৈয়দপুর"],["ডা. মো. আসগর আলী","DLO, FCPS","নাক-কান-গলা · মুন্সীপাড়া, মহিলা কলেজের কাছে, সৈয়দপুর"],["ডা. ফাহিম কিসওয়ার","DDV","চর্ম ও যৌনরোগ · হেলথকেয়ার ডিজিটাল ডায়াগনস্টিক সেন্টার, সৈয়দপুর"],["ডা. শাকেরা আক্তার","FCPS","গাইনি · মা হাসপাতাল / সোনো ল্যাব, সৈয়দপুর"],["ডা. মো. শামসুল ইসলাম","","বক্ষব্যাধি · হেলথকেয়ার ডিজিটাল ডায়াগনস্টিক সেন্টার, সৈয়দপুর"],["ডা. জয়ন্ত রায়","MBBS","গ্রিন লাইফ ল্যাব অ্যান্ড হাসপাতাল, সৈয়দপুর"],["ডা. মো. রফিকুল ইসলাম","","মানসিক রোগ · হেলথকেয়ার ডিজিটাল, সৈয়দপুর"]].forEach(d=>S("ডাক্তার",d[0],"",d[2],d[1]));
+[["ডা. মো. মাহবুব-উল-আলম","01911775444","","মেডিসিন · জলঢাকা ডক্টরস ডায়াগনস্টিক সেন্টার, জলঢাকা"],["ডা. তানিয়া তাজরিন তানভী","01911775444","","গাইনি · জলঢাকা ডক্টরস ডায়াগনস্টিক সেন্টার, জলঢাকা"],["ডা. মনিরা আক্তার","","","গাইনি · ডক্টরস ডায়াগনস্টিক সেন্টার, জলঢাকা (চেম্বার নিশ্চিত করা দরকার)"],["ডা. এম. এ. মেসবাহুর রহমান","","","মেডিসিন · আমাদের হাসপাতাল, জলঢাকা (চেম্বার নিশ্চিত করা দরকার)"],["ডা. সাদিয়া পারভীন সোহানী","","","গাইনি · শফিকুল ইসলাম হেলথ কেয়ার সেন্টার, জলঢাকা"],["ডা. ফেরোজ হাসান খান","","","বক্ষব্যাধি · THC কোয়ার্টার / দেশ প্যাথলজিক্যাল সেন্টার, জলঢাকা"],["ডা. দেবাশীষ সরকার","","MBBS, PGT","দেশ প্যাথলজিক্যাল সেন্টার, জলঢাকা"],["ডা. জুলফিকার আলী সিদ্দিকী","","FCPS, MS","হেলথ কেয়ার ডায়াগনস্টিক সেন্টার, জলঢাকা"],["ডা. রেবেকা আলম পিংকি","","MBBS, CMU","আমাদের হাসপাতাল, জলঢাকা"],["ডা. মেহেদী হাসান","","MBBS, CMU","ডে নাইট হাসপাতাল অ্যান্ড ডায়াগন, জলঢাকা"]].forEach(d=>S("ডাক্তার",d[0],d[1],d[3],d[2]));
+[["ডা. মো. মাহবুর উর রশীদ (মাসুম)","ফিজিশিয়ান ও সার্জন · ডক্টরস ক্লিনিক এন্ড নার্সিং হোম, ডোমার"],["ডা. লায়লা হুসনা বানু","গাইনি ও প্রসূতি · ডক্টরস ক্লিনিক এন্ড নার্সিং হোম, ডোমার"],["ডা. মো. জাহাঙ্গীর আলম","নাক-কান-গলা · ডক্টরস ক্লিনিক এন্ড নার্সিং হোম, ডোমার"],["ডা. হেমন্ত কুমার রায়","হাড় ও জয়েন্ট · গোল্ডেন ডায়াগনস্টিক সেন্টার, ডোমার"],["ডা. রাবিতা শবনম","নারীস্বাস্থ্য · গোল্ডেন ডায়াগনস্টিক সেন্টার, ডোমার"],["ডা. মো. মশিউর রহমান","নাক-কান-গলা · গোল্ডেন ডায়াগনস্টিক সেন্টার, ডোমার"]].forEach(d=>S("ডাক্তার",d[0],"",d[1]));
+[["ডা. পার্থ প্রতিম প্রামাণিক","MBBS, CCD","সেভেন স্টার ক্লিনিক অ্যান্ড ডায়াগনস্টিক সেন্টার, ডোমার"],["ডা. রায়হান বারী","MBBS, PGT, CCD","তিস্তা ডায়াগনস্টিক সেন্টার, মেডিকেল মোড়, বড়গড়ী, ডোমার"],["ডা. দৃষ্টি সাহা","MBBS, PGT, CMU","সেবা হাসপাতাল অ্যান্ড ডায়াগনস্টিক সেন্টার, ডোমার"],["ডা. গোপাল চন্দ্র রায়","MBBS, PGT, FCPS","ডোমার আপডেট হাসপাতাল অ্যান্ড ডায়াগনস্টিক সেন্টার, ডোমার"],["ডা. এস. এম. তৌহিদ হাসান","MBBS, DEM, FCPS","ডোমার স্কয়ার ডায়াগনস্টিক সেন্টার, ডোমার"],["ডা. টোপন কুমার রায়","MBBS, CCD, CMU","আল মদিনা ডায়াগনস্টিক সেন্টার, ডোমার"],["ডা. গাউসুল আলম মোস্তাকিন","MBBS","আল মদিনা ডায়াগনস্টিক সেন্টার, ডোমার"],["ডা. মুক্তি বিশ্বাস","MBBS, CMU","ডোমার পপুলার হাসপাতাল অ্যান্ড ডায়াগনস্টিক সেন্টার, ডোমার"]].forEach(d=>S("ডাক্তার",d[0],"",d[2],d[1]));
+[["ডা. মো. মজহারুল ইসলাম","ডায়াবেটিস ও হরমোন"],["ডা. সাবরিনা আলম মুক্তা","গাইনি"],["ডা. মো. আশাদুজ্জামান (আসাদ)","মেডিসিন"]].forEach(d=>S("ডাক্তার",d[0],"",d[1]+" · লাইট ডায়াগনস্টিক এন্ড হেলথ পয়েন্ট / সুরক্ষা ডায়াগনস্টিক সেন্টার, ডিমলা"));
+[["ডা. মো. সুলতান মাহবুব","MD","মেডিসিন · ডিমলা ই-স্কয়ার ক্লিনিক, রহমান টাওয়ার, ডিমলা"],["ডা. মো. আতীকুল ইসলাম","FCPS","মেডিসিন · লাইট ডায়াগনস্টিক অ্যান্ড হেলথ পয়েন্ট, ডিমলা"],["ডা. সঞ্জীব কুমার সিং","MBBS, PGT, CCD","সুরক্ষা ডায়াগনস্টিক সেন্টার / রহমান প্রেসক্রিপশন সেন্টার, ডিমলা"],["ডা. মো. জাহাঙ্গীর আলম","MBBS, CMU, PGT, MD","লাইট ডায়াগনস্টিক অ্যান্ড হেলথ পয়েন্ট, ডিমলা"],["ডা. মোহাম্মদ কামরুজ্জামান","MBBS, DCH, FCPS","ডক্টরস ডায়াগনস্টিক অ্যান্ড কনসালটেশন সেন্টার, ডিমলা"],["ডা. খন্দকার শফিকুর রহমান","MBBS, FCPS","সোহেল ডিজিটাল ডায়াগনস্টিক সেন্টার, ডিমলা"],["ডা. তৃষ্ণা তানি সেন","MBBS, MS","ডা. সেন'স আই কেয়ার, ডিমলা"],["ডা. আলিফ লায়লা (জয়া)","MBBS, FCPS","মনি ডায়াগনস্টিক সেন্টার, ডিমলা"],["ডা. নিরঞ্জন কুমার রায়","MBBS, PGT, CCD","জনতা ডিজিটাল ডায়াগনস্টিক সেন্টার, ডিমলা"],["ডা. ফাহিম কিসওয়ার","MBBS, DDV","আল মদিনা ডায়াগনস্টিক সেন্টার, ডিমলা"]].forEach(d=>S("ডাক্তার",d[0],"",d[2],d[1]));
+[["ডা. মোস্তাফিজুর রহমান","MBBS, CMU, PGT, CCD","মারিয়াম ডিজিটাল ডায়াগনস্টিক সেন্টার, কিশোরগঞ্জ"],["ডা. মো. মেহেদী হাসান নোবেল","MBBS, FCPS","কিশোরগঞ্জ ডিজিটাল ডায়াগনস্টিক সেন্টার, কিশোরগঞ্জ"],["ডা. সুজাত শরীফ (জেমস)","MBBS, MRCP","মোজাম্মেল অ্যান্ড সন্স পেট্রোল পাম্প মোড়, কিশোরগঞ্জ"],["ডা. মো. আসাদুজ্জামান আসাদ","MBBS","ডাক্তার বাড়ি, মাগুরা মাস্টারপাড়া, কিশোরগঞ্জ"],["ডা. মো. ফাহিদ উজ জামান রাকিব","MBBS","THC কোয়ার্টার, কিশোরগঞ্জ"],["ডা. মহিমা রঞ্জু রায়","MBBS","THC কোয়ার্টার, কিশোরগঞ্জ"],["ডা. এ. বি. এম. তানজিমুল হক (মিল্লাত)","MBBS","মা মেডিকেল স্টোর, মেডিকেল মোড়, কিশোরগঞ্জ"]].forEach(d=>S("ডাক্তার",d[0],"",d[2],d[1]));
+[["নীলফামারী জেলা হাসপাতাল (২৫০ শয্যা)","01797204753","নীলফামারী সদর"],["নীলফামারী সদর উপজেলা স্বাস্থ্য কমপ্লেক্স","01701248347","সরকারি · নীলফামারী সদর"],["সৈয়দপুর উপজেলা স্বাস্থ্য কমপ্লেক্স","01730324687","সরকারি · সৈয়দপুর"],["জলঢাকা উপজেলা স্বাস্থ্য কমপ্লেক্স (৫০ শয্যা)","01769961702","সরকারি · জলঢাকা"],["ডোমার উপজেলা স্বাস্থ্য কমপ্লেক্স (৫০ শয্যা)","01730324684","সরকারি · ডোমার"],["ডিমলা উপজেলা স্বাস্থ্য কমপ্লেক্স (৫০ শয্যা)","01769961700","সরকারি · ডিমলা"],["কিশোরগঞ্জ উপজেলা স্বাস্থ্য কমপ্লেক্স (৫০ শয্যা)","01730324686","সরকারি · কিশোরগঞ্জ"],["এ.আর জেনারেল হাসপাতাল","01733077000","সদর হাসপাতাল রোড, সদর"],["গ্রিন সাইন হাসপাতাল এন্ড ডায়াগনস্টিক ল্যাব","01324443301","নীলফামারী সদর"],["জলঢাকা ডক্টরস ডায়াগনস্টিক সেন্টার","01911775444","বেসরকারি · উপজেলা পরিষদ গেটের কাছে, জলঢাকা"],["ডোমার পপুলার হাসপাতাল","01324061010","বনওয়ারী মোড়, ডোমার"],["সিটি কমিউনিটি হাসপাতাল","16263","সৈয়দপুর"],["মরিয়ম আই হসপিটাল","16263","চোখের হাসপাতাল, সৈয়দপুর"],["স্বাস্থ্য বাতায়ন","16263","২৪ ঘণ্টা ডাক্তারের পরামর্শ"]].forEach(x=>S("হাসপাতাল",...x));
 [["জাতীয় জরুরি সেবা","999","সবচেয়ে তাড়াতাড়ি অ্যাম্বুলেন্স পেতে"],["জেলা হাসপাতাল অ্যাম্বুলেন্স","01797204753","নীলফামারী সদর"],["ডিমলা স্বাস্থ্য কমপ্লেক্স অ্যাম্বুলেন্স","01701248728","ডিমলা"],["ডোমার স্বাস্থ্য কমপ্লেক্স অ্যাম্বুলেন্স","01762896279","ডোমার"]].forEach(x=>S("অ্যাম্বুলেন্স",...x));
 [["নীলফামারী সদর","055161221"],["সৈয়দপুর","0552672222"],["ডোমার","102"],["ডিমলা","102"],["জলঢাকা","102"],["কিশোরগঞ্জ","102"]].forEach(f=>S("ফায়ার সার্ভিস",f[0]+" ফায়ার স্টেশন",f[1],f[0]+" উপজেলা"));
 S("ফায়ার সার্ভিস","ফায়ার সার্ভিস হটলাইন","102","আগুন লাগলে সবার আগে কল করুন");
 [["নীলফামারী সদর থানা","01713373909","নীলফামারী সদর"],["সৈয়দপুর থানা","01713373910","সৈয়দপুর"],["জলঢাকা থানা","01713373911","জলঢাকা"],["কিশোরগঞ্জ থানা","01713373912","কিশোরগঞ্জ"],["ডোমার থানা","01713373913","ওসি: ফেরদৌস আলম সরকার, ডোমার"],["ডিমলা থানা","01713373914","ডিমলা"],["পুলিশ সুপারের কার্যালয়","999","পুলিশ সুপার: মো. মেনহাজুল আলম, সদর"]].forEach(x=>S("থানা ও পুলিশ",...x));
- const edu={"নীলফামারী সদর":["নীলফামারী মেডিকেল কলেজ","নীলফামারী সরকারি কলেজ","নীলফামারী সরকারি মহিলা কলেজ","নীলফামারী সরকারি উচ্চ বিদ্যালয়","নীলফামারী সরকারি বালিকা উচ্চ বিদ্যালয়","কালেক্টরেট পাবলিক স্কুল এন্ড কলেজ","ছমিরউদ্দিন স্কুল ও কলেজ","মশিউর রহমান ডিগ্রী কলেজ","নীলফামারী পলিটেকনিক ইনস্টিটিউট"],"সৈয়দপুর":["বাংলাদেশ সেনাবাহিনী বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়","সৈয়দপুর সরকারি কলেজ","সৈয়দপুর সরকারি বিজ্ঞান কলেজ","সৈয়দপুর সরকারি কারিগরি কলেজ","ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ"],"ডোমার":["ডোমার সরকারি কলেজ","চিলাহাটি সরকারি কলেজ","ডোমার মহিলা কলেজ","ডোমার সরকারি বালিকা উচ্চ বিদ্যালয়"],"ডিমলা":["ডিমলা সরকারি মহিলা কলেজ","জনতা ডিগ্রী কলেজ","তিস্তা কলেজ","ডিমলা ইসলামিয়া ডিগ্রী কলেজ","ছাতনাই কলেজ"],"জলঢাকা":["জলঢাকা সরকারি কলেজ","জলঢাকা মহিলা কলেজ","জলঢাকা সরকারি মডেল পাইলট উচ্চ বিদ্যালয়"],"কিশোরগঞ্জ":["কিশোরগঞ্জ সরকারি কলেজ","কিশোরগঞ্জ মহিলা কলেজ","কিশোরগঞ্জ সরকারি মডেল উচ্চ বিদ্যালয়"]};
+const edu={"নীলফামারী সদর":["নীলফামারী মেডিকেল কলেজ","নীলফামারী সরকারি কলেজ","নীলফামারী সরকারি মহিলা কলেজ","নীলফামারী সরকারি উচ্চ বিদ্যালয়","নীলফামারী সরকারি বালিকা উচ্চ বিদ্যালয়","কালেক্টরেট পাবলিক স্কুল এন্ড কলেজ","ছমিরউদ্দিন স্কুল ও কলেজ","মশিউর রহমান ডিগ্রী কলেজ","নীলফামারী পলিটেকনিক ইনস্টিটিউট"],"সৈয়দপুর":["বাংলাদেশ সেনাবাহিনী বিজ্ঞান ও প্রযুক্তি বিশ্ববিদ্যালয়","সৈয়দপুর সরকারি কলেজ","সৈয়দপুর সরকারি বিজ্ঞান কলেজ","সৈয়দপুর সরকারি কারিগরি কলেজ","ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ"],"ডোমার":["ডোমার সরকারি কলেজ","চিলাহাটি সরকারি কলেজ","ডোমার মহিলা কলেজ","ডোমার সরকারি বালিকা উচ্চ বিদ্যালয়"],"ডিমলা":["ডিমলা সরকারি মহিলা কলেজ","জনতা ডিগ্রী কলেজ","তিস্তা কলেজ","ডিমলা ইসলামিয়া ডিগ্রী কলেজ","ছাতনাই কলেজ"],"জলঢাকা":["জলঢাকা সরকারি কলেজ","জলঢাকা মহিলা কলেজ","জলঢাকা সরকারি মডেল পাইলট উচ্চ বিদ্যালয়"],"কিশোরগঞ্জ":["কিশোরগঞ্জ সরকারি কলেজ","কিশোরগঞ্জ মহিলা কলেজ","কিশোরগঞ্জ সরকারি মডেল উচ্চ বিদ্যালয়"]};
 Object.keys(edu).forEach(up=>edu[up].forEach(n=>S("শিক্ষা প্রতিষ্ঠান",n,"333",up+" উপজেলা")));
 ["জেলা প্রশাসকের কার্যালয়","পুলিশ সুপারের কার্যালয়","জেলা পরিষদ","সিভিল সার্জনের কার্যালয়","জেলা শিক্ষা অফিস","জেলা প্রাথমিক শিক্ষা অফিস","জেলা কৃষি সম্প্রসারণ অধিদপ্তর","জেলা মৎস্য অফিস","জেলা প্রাণিসম্পদ অফিস","পানি উন্নয়ন বোর্ড, নীলফামারী","সড়ক ও জনপথ বিভাগ","গণপূর্ত বিভাগ","স্থানীয় সরকার প্রকৌশল অধিদপ্তর (LGED)","জেলা সমাজসেবা কার্যালয়","জেলা নির্বাচন অফিস","জেলা খাদ্য নিয়ন্ত্রকের কার্যালয়","জেলা ত্রাণ ও পুনর্বাসন অফিস","জেলা মহিলা বিষয়ক অধিদপ্তর","জেলা যুব উন্নয়ন অধিদপ্তর","বিআরটিএ নীলফামারী","পাসপোর্ট অফিস, নীলফামারী","জেলা জজ আদালত","সার্কিট হাউস","জেলা কারাগার"].forEach(n=>S("সরকারি অফিস",n,n=="জেলা প্রশাসকের কার্যালয়"?"02589955300":n=="জেলা শিক্ষা অফিস"?"01321771530":"333","নীলফামারী সদর"));
 [["নীলফামারী সদর","333"],["সৈয়দপুর","333"],["ডোমার","01733390662"],["ডিমলা","333"],["জলঢাকা","01733390664"],["কিশোরগঞ্জ","333"]].forEach(u=>S("সরকারি অফিস","উপজেলা নির্বাহী অফিসারের কার্যালয়, "+u[0],u[1],u[0]+" উপজেলা"));
@@ -113,8 +129,9 @@ const unions={"নীলফামারী সদর (১৫টি)":["চওড
 Object.keys(unions).forEach(up=>unions[up].forEach(n=>S("ইউনিয়ন ও পৌরসভা",n+" ইউনিয়ন পরিষদ","333",up+" উপজেলা")));
 [["ট্রেন টিকিট","অনলাইনে ট্রেনের টিকিট","131","eticket.railway.gov.bd · হটলাইন ১৩১"],["ট্রেন টিকিট","নীলফামারী রেলওয়ে স্টেশন","131","নীলফামারী সদর"],["ট্রেন টিকিট","সৈয়দপুর রেলওয়ে স্টেশন","131","সৈয়দপুর"],["ট্রেন টিকিট","ডোমার রেলওয়ে স্টেশন","131","ডোমার"],["ট্রেন টিকিট","চিলাহাটি রেলওয়ে স্টেশন","131","চিলাহাটি, ডোমার"],["বাস টিকিট","নাবিল পরিবহন কাউন্টার","01712204187","নীলফামারী শহর"],["বাস টিকিট","শ্যামলী পরিবহন","333","নীলফামারী ও সৈয়দপুর কাউন্টার"],["বাস টিকিট","হানিফ পরিবহন","333","সৈয়দপুর কাউন্টার"],["বাস টিকিট","নীলফামারী বাস টার্মিনাল","333","নীলফামারী সদর"],["বাস টিকিট","সৈয়দপুর বাস টার্মিনাল","333","সৈয়দপুর"],["গাড়ি ভাড়া","সৈয়দপুর বিমানবন্দর ট্যাক্সি স্ট্যান্ড","333","বিমানবন্দর, সৈয়দপুর"],["গাড়ি ভাড়া","নীলফামারী সিএনজি ও অটো স্ট্যান্ড","333","বাস টার্মিনাল, সদর"],["কুরিয়ার","এস এ পরিবহন, সৈয়দপুর","01755512886","ডা. জিকরুল হক রোড, সৈয়দপুর"],["কুরিয়ার","সুন্দরবন কুরিয়ার, নীলফামারী","01725742543","নীলফামারী সদর"],["কুরিয়ার","সুন্দরবন কুরিয়ার হেল্পলাইন","09612003003","সকাল ৭টা - রাত ১১টা"],["কুরিয়ার","স্টেডফাস্ট কুরিয়ার","09678045045","সারা দেশে হোম ডেলিভারি"],["কুরিয়ার","পাঠাও কুরিয়ার","09610003030","সারা দেশে হোম ডেলিভারি"],["কুরিয়ার","বাংলাদেশ ডাক বিভাগ","16147","প্রধান ডাকঘর, সদর"],["হোটেল","ইকু হেরিটেজ হোটেল অ্যান্ড রিসোর্ট","01406767000","এয়ারপোর্ট রোড, সৈয়দপুর"],["হোটেল","এস আই বি এল হোটেল","01710491306","রংপুর রোড, সৈয়দপুর"],["হোটেল","দিয়াজ হোটেল অ্যান্ড রিসোর্টস","055162552","উত্তরা ইপিজেড, শাঙ্গলশী"],["হোটেল","হোটেল এ-বি আবাসিক","01713452811","থানা রোড, ডোমার"],["হোটেল","শান্তা আবাসিক হোটেল","01773994315","চিলাহাটি রোড, ডোমার বাজার"],["খাবার","তাজির উদ্দিন গ্র্যান্ড হোটেল","333","রংপুর সড়ক, সৈয়দপুর"],["খাবার","আজিমউদ্দিন হোটেল অ্যান্ড রেস্টুরেন্ট","333","সৈয়দপুর"],["খাবার","ইকু হেরিটেজ রেস্টুরেন্ট","01406767000","এয়ারপোর্ট রোড, সৈয়দপুর"],["কৃষি পণ্য","কৃষি কল সেন্টার","16123","কৃষি পরামর্শ"],["কৃষি পণ্য","জেলা কৃষি সম্প্রসারণ অধিদপ্তর","333","নীলফামারী সদর"]].forEach(x=>S(...x));
 ["নীলফামারী সদর","সৈয়দপুর","ডোমার","ডিমলা","জলঢাকা","কিশোরগঞ্জ"].forEach(u=>{S("কাজী অফিস","কাজী অফিস, "+u,"333","বিবাহ নিবন্ধন");S("কৃষি পণ্য","উপজেলা কৃষি অফিস, "+u,"16123",u)});
-let entries=[],products=[],qi=0,score=0,bi=0,timer,weatherText="আবহাওয়া লোড হচ্ছে...";
-let curCat="",curSub="সব",editingId=null,editingSeed=null,pCatFilter="সব",editingProductId=null;
+[["জেলা লিগ্যাল এইড অফিস","16699","জেলা জজ আদালত ভবনের নিচতলা, সদর · বিনামূল্যে উকিল"],["সরকারি আইনি সহায়তা হেল্পলাইন","16699","টোল ফ্রি, টাকা লাগে না"],["অ্যাডভোকেট আল ফারুক আব্দুল লতিফ","16699","সভাপতি, জেলা আইনজীবী সমিতি"],["অ্যাডভোকেট আল মাসুদ চৌধুরী","16699","সাধারণ সম্পাদক ও পিপি, জেলা জজ আদালত"],["অ্যাডভোকেট আবু মো. সায়েম","16699","জিপি, জেলা জজ আদালত"],["অ্যাডভোকেট মিজানুর রহমান চৌধুরী","16699","জেলা পরিষদ প্রশাসক, ডোমার"],["অ্যাডভোকেট রাশেদুজ্জামান রাশেদ","16699","আইনজীবী সমিতি ভবন, হল রুম ৩, সদর"],["নীলফামারী জেলা আইনজীবী সমিতি","16699","জেলা জজ আদালত চত্বর, সদর"]].forEach(x=>S("আইনি সহায়তা",...x));
+ let entries=[],products=[],qi=0,score=0,bi=0,timer,weatherText="আবহাওয়া লোড হচ্ছে...";
+let curCat="",curSub="সব",editingId=null,editingSeed=null,pCatFilter="সব",editingProductId=null,docPhoto="";
 function allEntries(){let m={};SEED.concat(emergency).forEach(e=>m[e.cat+"|"+e.name]=e);entries.forEach(e=>m[e.cat+"|"+e.name]=e);return Object.values(m).filter(e=>!e.deleted)}
 function coins(){return +localStorage.getItem("coins")||0}
 function addCoins(n){localStorage.setItem("coins",coins()+n)}
@@ -142,31 +159,66 @@ function openCat(cat){
  if(cat=="প্রবাসী টাকার রেট")return showRates();
  if(cat=="নামাজ ও কিবলা")return showNamaz();
  if(cat=="সংবাদ")return showNews();
+ if(cat=="চাকরি")return showJobs();
  if(cat=="আবহাওয়া"){showHome();return alert(weatherText.replace(/<[^>]+>/g," "))}
- curCat=cat;curSub="সব";editingId=null;editingSeed=null;
+ curCat=cat;curSub="সব";editingId=null;editingSeed=null;docPhoto="";
  hideAll();$("listPage").classList.remove("hidden");$("listTitle").innerHTML=iconOf(cat)+" "+esc(cat);
  let canAdd=localStorage.getItem("isAdmin")=="1"&&cat!="জরুরি নম্বর"&&cat!="নোটিশ";
  let form="";
  if(cat=="ট্রেন সূচি")form=`<input id="fName" placeholder="ট্রেনের নাম"><input id="fRoute" placeholder="কোথা থেকে কোথায়"><input id="fTime" placeholder="কখন যাবে (যেমন: সকাল ৭টা)"><input id="fFare" placeholder="ভাড়া কত টাকা" type="number">`;
  else if(cat=="বাস সূচি")form=`<input id="fName" placeholder="বাসের নাম"><input id="fRoute" placeholder="কোথা থেকে কোথায়"><input id="fTime" placeholder="কখন যাবে (যেমন: রাত ৯টা)"><input id="fFare" placeholder="ভাড়া কত টাকা" type="number"><input id="fPhone" placeholder="টিকিটের ফোন নম্বর" type="tel">`;
  else if(cat=="মিস্ত্রি")form=`<input id="fName" placeholder="মিস্ত্রির নাম"><select id="fSub">${mistriSubs.map(s=>`<option>${s}</option>`).join("")}</select><input id="fArea" placeholder="এলাকা"><input id="fPhone" placeholder="ফোন নম্বর" type="tel">`;
+ else if(cat=="ডাক্তার")form=`<b>১. ছবি দিন</b><input type="file" accept="image/*" onchange="pickPhoto(this)"><input id="fName" placeholder="২. ডাক্তারের পূর্ণ নাম"><input id="fDegree" placeholder="৩. শিক্ষাগত যোগ্যতা (ডিগ্রি)"><input id="fSpecialty" placeholder="৪. বিশেষজ্ঞ বিভাগ"><input id="fGovt" placeholder="৫. সরকারি কর্মস্থল"><input id="fClinic" placeholder="৬. বেসরকারি চেম্বারের নাম (হুবহু লিখুন)"><input id="fAddress" placeholder="৭. চেম্বারের ঠিকানা"><input id="fWhere" placeholder="৮. রোগী দেখার দিন ও সময়"><input id="fPhone" placeholder="৯. সিরিয়াল নম্বর" type="tel"><input id="fBmdc" placeholder="১০. BMDC নিবন্ধন নম্বর (যাচাই করা থাকলে)">`;
+ else if(cat=="ইউনিয়ন ও পৌরসভা")form=`<input id="fName" placeholder="ইউনিয়নের নাম"><input id="fChairman" placeholder="চেয়ারম্যানের নাম"><input id="fSecretary" placeholder="সচিবের নাম"><input id="fDafadar" placeholder="দফাদারের নাম"><input id="fUpazila" placeholder="কোন উপজেলা"><input id="fArea" placeholder="ঠিকানা"><input id="fPhone" placeholder="ফোন নম্বর" type="tel">`;
+ else if(cat=="আইনি সহায়তা")form=`<input id="fName" placeholder="উকিল / অফিসের নাম"><input id="fLawType" placeholder="কোন ধরনের মামলা"><input id="fChamber" placeholder="চেম্বার / আদালতের নাম"><input id="fUpazila" placeholder="কোন উপজেলা"><input id="fArea" placeholder="ঠিকানা"><input id="fPhone" placeholder="ফোন নম্বর" type="tel">`;
  else form=`<input id="fName" placeholder="নাম"><input id="fPhone" placeholder="ফোন নম্বর" type="tel"><input id="fArea" placeholder="এলাকা / বিবরণ">`;
  $("list").innerHTML=(canAdd?`<button class="addbtn" onclick="toggleForm('cForm')">+ যোগ করুন</button><div class="formbox" id="cForm"><b>${esc(cat)} এ তথ্য যোগ করুন</b>${form}<button onclick="saveCatEntry()">সেভ করুন</button></div>`:"")
  +(cat=="মিস্ত্রি"?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${["সব"].concat(mistriSubs).map(s=>`<button class="chip ${s==curSub?"on":""}" data-sub="${s}" onclick="setSub('${s}')">${s}</button>`).join("")}</div>`:"")
  +`<input id="catSearch" placeholder="🔎 এই পেজে খুঁজুন..." oninput="drawCat()"><p id="catCount" style="color:#666;margin:4px 0 10px"></p><div id="catList"></div>`
  +(cat=="নোটিশ"?`<div class="notice">📢 <span>${esc(localStorage.getItem("notice")||"নতুন নোটিশ নাই")}</span></div>`:"");
  drawCat();scrollTo(0,0)}
+function pickPhoto(inp){let f=inp.files[0];if(!f)return;let img=new Image();img.onload=function(){let c=document.createElement("canvas");let s=Math.min(1,300/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);docPhoto=c.toDataURL("image/jpeg",0.7);alert("ছবি নেওয়া হইছে")};img.src=URL.createObjectURL(f)}
 function setSub(s){curSub=s;document.querySelectorAll("[data-sub]").forEach(b=>b.classList.toggle("on",b.dataset.sub==s));drawCat()}
+function clinicMatch(e,name){
+ if(e.clinic)return e.clinic.trim()==name.trim();
+ let clean=s=>s.replace(/জেনারেল|হাসপাতাল|ক্লিনিক|এন্ড|ডায়াগনস্টিক|ল্যাব|\(.*?\)/g,"").trim();
+ let a=clean(name),b=e.area||"";
+ return a&&b.includes(a.split(" ")[0])}
+function docCard(e,i,admin){
+ let ph=String(e.phone||"").replace(/[^0-9]/g,"");
+ return `<div class="ecard" style="text-align:center">
+ ${e.photo?`<img src="${e.photo}" style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #059669">`:`<div style="font-size:60px">👨‍⚕️</div>`}
+ <div><b style="font-size:18px">${esc(e.name)}</b></div>
+ ${e.degree?`<div style="color:#444;margin:5px 0">🎓 ${esc(e.degree)}</div>`:""}
+ ${e.specialty?`<div style="color:#444;margin:5px 0">🩺 ${esc(e.specialty)}</div>`:""}
+ ${e.govt?`<div style="color:#555;margin:5px 0">🏛️ ${esc(e.govt)}</div>`:""}
+ ${e.clinic?`<div style="color:#555;margin:5px 0">🏥 ${esc(e.clinic)}</div>`:""}
+ ${e.address?`<div style="color:#555;margin:5px 0">📍 ${esc(e.address)}</div>`:""}
+ ${!e.clinic&&e.area?`<div style="color:#555;margin:5px 0">📍 ${esc(e.area)}</div>`:""}
+ ${e.whereTime?`<div style="color:#555;margin:5px 0">🕐 ${esc(e.whereTime)}</div>`:""}
+ ${e.bmdc?`<div style="color:#555;margin:5px 0">🪪 BMDC: ${esc(e.bmdc)}</div>`:""}
+ ${e.phone?`<div class="callrow"><a href="tel:${esc(e.phone)}" style="background:#059669">📞 ${bn(e.phone)}</a>${ph.length>=11?`<a href="https://wa.me/88${ph.slice(-11)}" target="_blank" style="background:#25d366">💬 WhatsApp</a>`:""}</div>`:""}
+ ${admin?`<div style="margin-top:8px"><button class="small" onclick="editCatEntry(${i})">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delCatEntry(${i})">🗑️ ডিলিট</button></div>`:""}
+ </div>`}
 function drawCat(){
  let q=($("catSearch")?$("catSearch").value:"").trim(),admin=localStorage.getItem("isAdmin")=="1";
  let list=allEntries().filter(e=>e.cat==curCat).filter(e=>curCat!="মিস্ত্রি"||curSub=="সব"||(e.sub||"অন্যান্য")==curSub)
- .filter(e=>!q||(e.name+" "+(e.phone||"")+" "+(e.area||"")+" "+(e.route||"")+" "+(e.sub||"")).includes(q))
+ .filter(e=>!q||(e.name+" "+(e.phone||"")+" "+(e.area||"")+" "+(e.degree||"")+" "+(e.clinic||"")+" "+(e.route||"")+" "+(e.sub||"")).includes(q))
  .sort((a,b)=>(a.created||0)-(b.created||0));
  window._list=list;
- $("catCount").textContent="মোট "+bn(list.length)+" টা তথ্য";
+ $("catCount").textContent="মোট "+bn(list.length)+" টা তথ্য"+(curCat=="হাসপাতাল"?" · কার্ডে চাপ দিলে ডাক্তার দেখাইবো":"");
+ if(curCat=="ডাক্তার"){$("catList").innerHTML=list.length?list.map((e,i)=>docCard(e,i,admin)).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এখনো তথ্য নাই।</p>';return}
+ if(curCat=="হাসপাতাল"){$("catList").innerHTML=list.map(function(e,i){
+  let n=allEntries().filter(d=>d.cat=="ডাক্তার"&&clinicMatch(d,e.name)).length;
+  return `<div class="ecard" onclick="showClinic(window._list[${i}].name)" style="cursor:pointer">
+  <b style="font-size:17px">🏥 ${esc(e.name)}</b>
+  ${e.area?`<div style="color:#555;margin:5px 0">📍 ${esc(e.area)}</div>`:""}
+  <div style="color:#059669;font-weight:bold">👨‍⚕️ ডাক্তার ${bn(n)} জন · দেখতে চাপ দাও ›</div>
+  ${e.phone?`<div class="callrow"><a href="tel:${esc(e.phone)}" onclick="event.stopPropagation()" style="background:#059669">📞 ${bn(e.phone)}</a></div>`:""}
+  ${admin?`<div style="margin-top:8px"><button class="small" onclick="event.stopPropagation();editCatEntry(${i})">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="event.stopPropagation();delCatEntry(${i})">🗑️ ডিলিট</button></div>`:""}
+  </div>`}).join("");return}
  $("catList").innerHTML=list.length?list.map((e,i)=>{
-  let ph=String(e.phone||"").replace(/[^0-9]/g,"");
-  let body="";
+  let ph=String(e.phone||"").replace(/[^0-9]/g,"");let body="";
   if(curCat=="ট্রেন সূচি"||curCat=="বাস সূচি"){
    body=`<div style="color:#555;margin:5px 0">📍 ${esc(e.route||e.area||"")}</div><div class="callrow">${e.time?`<span style="flex:1;text-align:center;background:#0284c7;color:#fff;padding:9px;border-radius:10px;font-weight:bold">🕐 ${esc(e.time)}</span>`:""}${e.fare?`<span style="flex:1;text-align:center;background:#b45309;color:#fff;padding:9px;border-radius:10px;font-weight:bold">🎫 ভাড়া ৳ ${bn(e.fare)}</span>`:""}</div>`
    +(curCat=="বাস সূচি"&&e.phone?`<div class="callrow"><a href="tel:${esc(e.phone)}" style="background:#059669">📞 টিকিট: ${bn(e.phone)}</a></div>`:"");
@@ -178,22 +230,38 @@ function drawCat(){
   return `<div class="ecard">${curCat=="মিস্ত্রি"?`<span style="background:#059669;color:#fff;border-radius:50%;padding:3px 9px;font-weight:bold">${bn(i+1)}</span> `:""}<b style="font-size:17px">${esc(e.name)}</b>${body}`
   +(admin?`<div style="margin-top:8px"><button class="small" onclick="editCatEntry(${i})">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delCatEntry(${i})">🗑️ ডিলিট</button></div>`:"")+"</div>"}).join("")
   :'<p style="text-align:center;color:#777;padding:18px 0">এখনো তথ্য নাই।<br>উপরে লাল বাটনে চাপ দিয়া যোগ করো।</p>'}
- async function saveCatEntry(){
+function showClinic(name){
+ hideAll();$("listPage").classList.remove("hidden");
+ $("listTitle").innerHTML="🏥 "+esc(name);
+ let docs=allEntries().filter(e=>e.cat=="ডাক্তার"&&clinicMatch(e,name));
+ window._list=docs;
+ $("list").innerHTML="<p style='color:#666'>এইখানে বসেন এমন ডাক্তার: "+bn(docs.length)+" জন</p>"
+ +(docs.length?docs.map((e,i)=>docCard(e,i,false)).join("")
+  :'<p style="text-align:center;color:#777;padding:18px 0">এই ক্লিনিকের ডাক্তার এখনো যোগ হয় নাই।</p>');
+ scrollTo(0,0)}
+async function saveCatEntry(){
  let data={cat:curCat,name:$("fName").value.trim()};
  if(!data.name)return alert("নাম দাও");
  if(curCat=="ট্রেন সূচি"||curCat=="বাস সূচি"){data.route=$("fRoute").value.trim();data.time=$("fTime").value.trim();data.fare=$("fFare").value.trim();data.area=data.route;data.phone=curCat=="বাস সূচি"?$("fPhone").value.trim():data.time;if(!data.route||!data.time)return alert("কোথা থেকে কোথায় আর সময় দাও")}
  else if(curCat=="মিস্ত্রি"){data.sub=$("fSub").value;data.area=$("fArea").value.trim();data.phone=$("fPhone").value.trim();if(!data.phone)return alert("ফোন নম্বর দাও")}
+ else if(curCat=="ডাক্তার"){data.degree=$("fDegree").value.trim();data.specialty=$("fSpecialty").value.trim();data.govt=$("fGovt").value.trim();data.clinic=$("fClinic").value.trim();data.address=$("fAddress").value.trim();data.whereTime=$("fWhere").value.trim();data.phone=$("fPhone").value.trim();data.bmdc=$("fBmdc").value.trim();data.photo=docPhoto;data.area=[data.specialty,data.clinic,data.address,data.whereTime].filter(Boolean).join(" · ")}
+ else if(curCat=="ইউনিয়ন ও পৌরসভা"){let p=[];if($("fChairman").value)p.push("চেয়ারম্যান: "+$("fChairman").value);if($("fSecretary").value)p.push("সচিব: "+$("fSecretary").value);if($("fDafadar").value)p.push("দফাদার: "+$("fDafadar").value);if($("fUpazila").value)p.push($("fUpazila").value+" উপজেলা");if($("fArea").value)p.push($("fArea").value);data.area=p.join(" · ");data.phone=$("fPhone").value.trim()||"333"}
+ else if(curCat=="আইনি সহায়তা"){let p=[];if($("fLawType").value)p.push("মামলা: "+$("fLawType").value);if($("fChamber").value)p.push("চেম্বার: "+$("fChamber").value);if($("fUpazila").value)p.push($("fUpazila").value+" উপজেলা");if($("fArea").value)p.push($("fArea").value);data.area=p.join(" · ");data.phone=$("fPhone").value.trim();if(!data.phone)return alert("ফোন নম্বর দাও")}
  else{data.phone=$("fPhone").value.trim();data.area=$("fArea").value.trim();if(!data.phone)return alert("ফোন নম্বর দাও")}
  if(editingId){await db.collection("entries").doc(editingId).update(data);editingId=null;alert("এডিট হইছে")}
  else{
   if(editingSeed&&editingSeed.name!=data.name)await db.collection("entries").add({cat:editingSeed.cat,name:editingSeed.name,deleted:true,created:Date.now()});
   data.created=Date.now();await db.collection("entries").add(data);alert(editingSeed?"এডিট হইছে":"যোগ হইছে, এখন সবার ফোনে দেখাবে");editingSeed=null}
- openCat(curCat)}
+ docPhoto="";openCat(curCat)}
 function editCatEntry(i){let e=window._list[i];if(!e)return;editingId=e.id||null;editingSeed=e.seed?{cat:e.cat,name:e.name}:null;
  if(!$("cForm"))return alert("এই পেজের তথ্য এডিট করা যাবে না");
  $("cForm").style.display="block";$("fName").value=e.name||"";
  if($("fRoute"))$("fRoute").value=e.route||e.area||"";if($("fTime"))$("fTime").value=e.time||"";if($("fFare"))$("fFare").value=e.fare||"";
  if($("fSub"))$("fSub").value=e.sub||"অন্যান্য";if($("fArea"))$("fArea").value=e.area||"";if($("fPhone"))$("fPhone").value=e.phone||"";
+ if($("fDegree"))$("fDegree").value=e.degree||"";if($("fSpecialty"))$("fSpecialty").value=e.specialty||"";
+ if($("fGovt"))$("fGovt").value=e.govt||"";if($("fClinic"))$("fClinic").value=e.clinic||"";
+ if($("fAddress"))$("fAddress").value=e.address||"";if($("fWhere"))$("fWhere").value=e.whereTime||"";
+ if($("fBmdc"))$("fBmdc").value=e.bmdc||"";docPhoto=e.photo||"";
  $("cForm").scrollIntoView({behavior:"smooth"});alert("তথ্য উপরে উঠছে, ঠিক কইরা সেভ করো")}
 async function delCatEntry(i){let e=window._list[i];if(!e||!confirm("তথ্যটা মুইছা ফেলবা?"))return;
  if(e.id)await db.collection("entries").doc(e.id).delete();
@@ -209,9 +277,8 @@ const FEEDS={local:[["সব পত্রিকা","https://news.google.com/rss
 national:[["প্রথম আলো","https://www.prothomalo.com/feed"],["জাগো নিউজ ২৪","https://www.jagonews24.com/rss/rss.xml"],["রাইজিংবিডি","https://www.risingbd.com/rss.xml"],["বাংলানিউজ২৪","https://www.banglanews24.com/rss/rss.xml"],["বিবিসি বাংলা","https://feeds.bbci.co.uk/bengali/rss.xml"]]};
 function ago(d){let s=(Date.now()-new Date(d))/1000;if(isNaN(s))return"";if(s<3600)return bn(Math.max(1,Math.floor(s/60)))+" মিনিট আগে";if(s<86400)return bn(Math.floor(s/3600))+" ঘণ্টা আগে";return bn(Math.floor(s/86400))+" দিন আগে"}
 function showNews(){hideAll();$("listPage").classList.remove("hidden");$("listTitle").innerHTML="📰 সংবাদ";
- $("list").innerHTML=`<div style="display:flex;gap:6px;margin-bottom:10px"><button class="chip" data-ntab="local" onclick="setNewsTab('local')" style="flex:1">📍 নীলফামারীর খবর</button><button class="chip" data-ntab="national" onclick="setNewsTab('national')" style="flex:1">🇧🇩 সারাদেশের খবর</button><button onclick="newsCache={};loadNews()" style="width:auto;padding:9px 13px;border-radius:20px">🔄</button></div><div id="newsList"></div>`;
+ $("list").innerHTML=`<div style="display:flex;gap:6px;margin-bottom:10px"><button class="chip" data-ntab="local" onclick="newsTab='local';loadNews()" style="flex:1">📍 নীলফামারীর খবর</button><button class="chip" data-ntab="national" onclick="newsTab='national';loadNews()" style="flex:1">🇧🇩 সারাদেশের খবর</button><button onclick="newsCache={};loadNews()" style="width:auto;padding:9px 13px;border-radius:20px">🔄</button></div><div id="newsList"></div>`;
  loadNews();scrollTo(0,0)}
-function setNewsTab(t){newsTab=t;loadNews()}
 async function loadNews(){let box=$("newsList");if(!box)return;
  document.querySelectorAll("[data-ntab]").forEach(b=>b.classList.toggle("on",b.dataset.ntab==newsTab));
  if(newsCache[newsTab])return drawNews(newsCache[newsTab]);
@@ -223,6 +290,11 @@ async function loadNews(){let box=$("newsList");if(!box)return;
 function drawNews(list){let box=$("newsList");if(!box)return;
  box.innerHTML=list.length?list.map(n=>`<a href="${esc(n.link)}" target="_blank" style="display:block;text-decoration:none;color:#111;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin-bottom:10px">${n.img?`<img src="${esc(n.img)}" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:9px" onerror="this.remove()">`:""}<b style="font-size:16px;line-height:1.5">${esc(n.title.replace(/\s*-\s*[^-]+$/,""))}</b><div style="color:#888;font-size:13px;margin-top:6px">📰 ${esc(n.source)} · ${ago(n.date)}</div></a>`).join("")
  :'<p style="text-align:center;color:#777;padding:18px 0">এখন খবর পাওয়া যাইতেছে না।<br>ইন্টারনেট চেক কইরা আবার ঢোকো।</p>'}
+let jobTab="local",jobCache={};
+const JOBFEEDS={local:"https://news.google.com/rss/search?q="+encodeURIComponent("নিয়োগ বিজ্ঞপ্তি নীলফামারী OR চাকরি সৈয়দপুর OR নিয়োগ ডোমার OR নিয়োগ ডিমলা OR নিয়োগ জলঢাকা OR নিয়োগ কিশোরগঞ্জ")+"&hl=bn&gl=BD&ceid=BD:bn",govt:"https://news.google.com/rss/search?q="+encodeURIComponent("সরকারি চাকরির বিজ্ঞপ্তি OR নিয়োগ বিজ্ঞপ্তি")+"&hl=bn&gl=BD&ceid=BD:bn"};
+function showJobs(){hideAll();$("listPage").classList.remove("hidden");$("listTitle").innerHTML="💼 চাকরির বিজ্ঞপ্তি";$("list").innerHTML=`<div style="display:flex;gap:6px;margin-bottom:10px"><button class="chip" data-jtab="local" onclick="jobTab='local';loadJobs()" style="flex:1">📍 নীলফামারীর চাকরি</button><button class="chip" data-jtab="govt" onclick="jobTab='govt';loadJobs()" style="flex:1">🇧🇩 সরকারি চাকরি</button><button onclick="jobCache={};loadJobs()" style="width:auto;padding:9px 13px;border-radius:20px">🔄</button></div><div id="jobList"></div>`;loadJobs();scrollTo(0,0)}
+async function loadJobs(){let box=$("jobList");if(!box)return;document.querySelectorAll("[data-jtab]").forEach(b=>b.classList.toggle("on",b.dataset.jtab==jobTab));if(jobCache[jobTab])return drawJobs(jobCache[jobTab]);box.innerHTML='<p style="text-align:center;color:#777;padding:18px 0">চাকরির খবর লোড হইতেছে...</p>';let all=[];try{let j=await(await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(JOBFEEDS[jobTab]))).json();if(j.status=="ok")all=j.items.map(it=>({title:it.title,link:it.link,date:it.pubDate,img:it.thumbnail||""}))}catch(e){}jobCache[jobTab]=all.slice(0,40);drawJobs(jobCache[jobTab])}
+function drawJobs(list){let box=$("jobList");if(!box)return;box.innerHTML=list.length?list.map(n=>`<a href="${esc(n.link)}" target="_blank" style="display:block;text-decoration:none;color:#111;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin-bottom:10px">${n.img?`<img src="${esc(n.img)}" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:9px" onerror="this.remove()">`:""}<b style="font-size:16px;line-height:1.5">${esc(n.title.replace(/\s*-\s*[^-]+$/,""))}</b><div style="color:#888;font-size:13px;margin-top:6px">💼 ${ago(n.date)} · বিস্তারিত দেখতে চাপ দাও</div></a>`).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এখন চাকরির খবর পাওয়া যাইতেছে না।<br>ইন্টারনেট চেক কইরা আবার ঢোকো।</p>'}
 function showBazaar(){hideAll();$("bazaarPage").classList.remove("hidden");drawProducts();scrollTo(0,0)}
 function drawProducts(){
  let pcats=["সব","খাদ্য","ইলেকট্রনিক্স","খেলাধুলা","পোশাক","কৃষি","অন্যান্য"];
@@ -244,6 +316,7 @@ function showQ(){$("qTitle").textContent="প্রশ্ন "+bn(qi+1)+" / "+bn
 function answer(i){if(i==quiz[qi].a){score++;alert("ঠিক উত্তর!")}else alert("ভুল উত্তর");qi++;if(qi<quiz.length)showQ();else{localStorage.setItem("quizDay",new Date().toDateString());addCoins(score*5);alert("কুইজ শেষ! পাইছেন "+bn(score*5)+" কয়েন");showProfile()}}
 function openAdmin(){if(prompt("অ্যাডমিন পাসওয়ার্ড দিন")!="1234")return alert("পাসওয়ার্ড ভুল");localStorage.setItem("isAdmin","1");hideAll();$("adminPage").classList.remove("hidden");$("cat").innerHTML=cats.map(c=>`<option>${c}</option>`).join("");renderAdmin();scrollTo(0,0)}
 function saveNotice(){if(!$("noticeInput").value)return alert("নোটিশ লিখুন");localStorage.setItem("notice",$("noticeInput").value);alert("নোটিশ সেভ হয়ে গেছে")}
+async function saveTicker(){let t=$("tickerInput").value.trim();await db.collection("settings").doc("ticker").set({text:t});alert(t?"চলন্ত লেখা সেভ হইছে, এখন সবার ফোনে দেখাবে":"চলন্ত লেখা মুইছা গেছে, এখন গরম খবর চলবে")}
 async function saveEntry(){if(!$("name").value||!$("phone").value)return alert("নাম আর ফোন নম্বর দিন");
  await db.collection("entries").add({cat:$("cat").value,name:$("name").value,phone:$("phone").value,area:$("area").value,created:Date.now()});
  $("name").value=$("phone").value=$("area").value="";alert("সেভ হয়ে গেছে, এখন সবার ফোনে দেখাবে")}
@@ -254,191 +327,22 @@ $("search").oninput=e=>{let q=e.target.value.trim();if(!q)return renderHome();le
  $("home").innerHTML=`<div class="card"><h2>খোঁজার ফলাফল</h2><div class="grid">${found.map(c=>`<div class="item" onclick="openCat('${c}')"><div class="icon">🔎</div>${c}</div>`).join("")||"কিছু পাওয়া যায় নাই"}</div></div>`};
 db.collection("entries").onSnapshot(snap=>{entries=snap.docs.map(d=>({id:d.id,...d.data()}));renderAdmin();if(curCat&&!$("listPage").classList.contains("hidden")&&$("catList"))drawCat()});
 db.collection("products").onSnapshot(snap=>{products=snap.docs.map(d=>({id:d.id,...d.data()}));if(!$("bazaarPage").classList.contains("hidden"))drawProducts()});
-renderHome();loadWeather();
- setInterval(function(){if($("fName")&&!$("fChairman")&&document.body.innerText.includes("ইউনিয়ন ও পৌরসভা এ তথ্য যোগ করুন")){$("fName").placeholder="ইউনিয়নের নাম";$("fArea").placeholder="ঠিকানা";[["fChairman","চেয়ারম্যানের নাম"],["fSecretary","সচিবের নাম"],["fDafadar","দফাদারের নাম"],["fUpazila","কোন উপজেলা"]].forEach(function(x){let i=document.createElement("input");i.id=x[0];i.placeholder=x[1];$("fArea").parentNode.insertBefore(i,$("fArea"))})}},500);document.addEventListener("click",function(e){if(e.target.innerText=="সেভ করুন"&&$("fChairman")&&!$("fArea").value.includes("চেয়ারম্যান:")){let p=[];if($("fChairman").value)p.push("চেয়ারম্যান: "+$("fChairman").value);if($("fSecretary").value)p.push("সচিব: "+$("fSecretary").value);if($("fDafadar").value)p.push("দফাদার: "+$("fDafadar").value);if($("fUpazila").value)p.push($("fUpazila").value+" উপজেলা");if($("fArea").value)p.push($("fArea").value);$("fArea").value=p.join(" · ");if(!$("fPhone").value)$("fPhone").value="333"}},true);
- setInterval(function(){if($("fName")&&!$("fLawType")&&document.body.innerText.includes("আইনি সহায়তা এ তথ্য যোগ করুন")){$("fName").placeholder="উকিল / অফিসের নাম";$("fArea").placeholder="ঠিকানা";[["fLawType","কোন ধরনের মামলা"],["fChamber","চেম্বার / আদালতের নাম"],["fUpazilaL","কোন উপজেলা"]].forEach(function(x){let i=document.createElement("input");i.id=x[0];i.placeholder=x[1];$("fArea").parentNode.insertBefore(i,$("fArea"))})}},500);document.addEventListener("click",function(e){if(e.target.innerText=="সেভ করুন"&&$("fLawType")&&!$("fArea").value.includes("মামলা:")){let p=[];if($("fLawType").value)p.push("মামলা: "+$("fLawType").value);if($("fChamber").value)p.push("চেম্বার: "+$("fChamber").value);if($("fUpazilaL").value)p.push($("fUpazilaL").value+" উপজেলা");if($("fArea").value)p.push($("fArea").value);$("fArea").value=p.join(" · ")}},true);
- setInterval(function(){if($("fName")&&!$("fLawType")&&document.body.innerText.includes("আইনি সহায়তা এ তথ্য যোগ করুন")){$("fName").placeholder="উকিল / অফিসের নাম";$("fArea").placeholder="ঠিকানা";[["fLawType","কোন ধরনের মামলা"],["fChamber","চেম্বার / আদালতের নাম"],["fUpazilaL","কোন উপজেলা"]].forEach(function(x){let i=document.createElement("input");i.id=x[0];i.placeholder=x[1];$("fArea").parentNode.insertBefore(i,$("fArea"))})}},500);document.addEventListener("click",function(e){if(e.target.innerText=="সেভ করুন"&&$("fLawType")&&!$("fArea").value.includes("মামলা:")){let p=[];if($("fLawType").value)p.push("মামলা: "+$("fLawType").value);if($("fChamber").value)p.push("চেম্বার: "+$("fChamber").value);if($("fUpazilaL").value)p.push($("fUpazilaL").value+" উপজেলা");if($("fArea").value)p.push($("fArea").value);$("fArea").value=p.join(" · ")}},true);
- let _oa=openAdmin;openAdmin=function(){_oa();if(!$("chairman"))[["chairman","চেয়ারম্যানের নাম"],["secretary","সচিবের নাম"],["dafadar","দফাদারের নাম"],["upazila","কোন উপজেলা"],["address","ঠিকানা"]].forEach(function(x){let i=document.createElement("input");i.id=x[0];i.placeholder=x[1];$("area").parentNode.insertBefore(i,$("area").nextSibling)})};let _se=saveEntry;saveEntry=async function(){let p=[];if($("chairman").value)p.push("চেয়ারম্যান: "+$("chairman").value);if($("secretary").value)p.push("সচিব: "+$("secretary").value);if($("dafadar").value)p.push("দফাদার: "+$("dafadar").value);if($("upazila").value)p.push($("upazila").value+" উপজেলা");if($("address").value)p.push($("address").value);if($("area").value)p.push($("area").value);$("area").value=p.join(" · ");if(!$("phone").value)$("phone").value="333";await _se();$("chairman").value=$("secretary").value=$("dafadar").value=$("upazila").value=$("address").value=""};
-let _tf=toggleForm;toggleForm=function(id){_tf(id);if(curCat=="ইউনিয়ন পরিষদ"&&$("fName")&&!$("fChairman")){$("fName").placeholder="ইউনিয়নের নাম";$("fArea").placeholder="ঠিকানা";[["fChairman","চেয়ারম্যানের নাম"],["fSecretary","সচিবের নাম"],["fDafadar","দফাদারের নাম"],["fUpazila","কোন উপজেলা"]].forEach(function(x){let i=document.createElement("input");i.id=x[0];i.placeholder=x[1];$("fArea").parentNode.insertBefore(i,$("fArea"))})}};let _ae=addEntry;addEntry=function(c){if(c=="ইউনিয়ন পরিষদ"&&$("fChairman")){let p=[];if($("fChairman").value)p.push("চেয়ারম্যান: "+$("fChairman").value);if($("fSecretary").value)p.push("সচিব: "+$("fSecretary").value);if($("fDafadar").value)p.push("দফাদার: "+$("fDafadar").value);if($("fUpazila").value)p.push($("fUpazila").value+" উপজেলা");if($("fArea").value)p.push($("fArea").value);$("fArea").value=p.join(" · ");if(!$("fPhone").value)$("fPhone").value="333"}_ae(c)};
-let _tf2=toggleForm;toggleForm=function(id){_tf2(id);if(curCat=="ইউনিয়ন ও পৌরসভা"&&$("fName")&&!$("fChairman")){$("fName").placeholder="ইউনিয়নের নাম";$("fArea").placeholder="ঠিকানা";[["fChairman","চেয়ারম্যানের নাম"],["fSecretary","সচিবের নাম"],["fDafadar","দফাদারের নাম"],["fUpazila","কোন উপজেলা"]].forEach(function(x){let i=document.createElement("input");i.id=x[0];i.placeholder=x[1];$("fArea").parentNode.insertBefore(i,$("fArea"))})}};let _ae2=addEntry;addEntry=function(c){if(c=="ইউনিয়ন ও পৌরসভা"&&$("fChairman")){let p=[];if($("fChairman").value)p.push("চেয়ারম্যান: "+$("fChairman").value);if($("fSecretary").value)p.push("সচিব: "+$("fSecretary").value);if($("fDafadar").value)p.push("দফাদার: "+$("fDafadar").value);if($("fUpazila").value)p.push($("fUpazila").value+" উপজেলা");if($("fArea").value)p.push($("fArea").value);$("fArea").value=p.join(" · ");if(!$("fPhone").value)$("fPhone").value="333"}_ae2(c)};
- setInterval(function(){if($("fName")&&!$("fChairman")&&document.body.innerText.includes("ইউনিয়ন ও পৌরসভা এ তথ্য যোগ করুন")){$("fName").placeholder="ইউনিয়নের নাম";$("fArea").placeholder="ঠিকানা";[["fChairman","চেয়ারম্যানের নাম"],["fSecretary","সচিবের নাম"],["fDafadar","দফাদারের নাম"],["fUpazila","কোন উপজেলা"]].forEach(function(x){let i=document.createElement("input");i.id=x[0];i.placeholder=x[1];$("fArea").parentNode.insertBefore(i,$("fArea"))})}},500);document.addEventListener("click",function(e){if(e.target.innerText=="সেভ করুন"&&$("fChairman")&&!$("fArea").value.includes("চেয়ারম্যান:")){let p=[];if($("fChairman").value)p.push("চেয়ারম্যান: "+$("fChairman").value);if($("fSecretary").value)p.push("সচিব: "+$("fSecretary").value);if($("fDafadar").value)p.push("দফাদার: "+$("fDafadar").value);if($("fUpazila").value)p.push($("fUpazila").value+" উপজেলা");if($("fArea").value)p.push($("fArea").value);$("fArea").value=p.join(" · ");if(!$("fPhone").value)$("fPhone").value="333"}},true);
-</script><script>
-sections["নাগরিক সেবা"].push(["⚖️","আইনি সহায়তা"]);
-cats.push("আইনি সহায়তা");
-[["জেলা লিগ্যাল এইড অফিস","16699","জেলা জজ আদালত ভবনের নিচতলা, সদর · বিনামূল্যে উকিল"],["সরকারি আইনি সহায়তা হেল্পলাইন","16699","টোল ফ্রি, টাকা লাগে না"],["অ্যাডভোকেট আল ফারুক আব্দুল লতিফ","16699","সভাপতি, জেলা আইনজীবী সমিতি"],["অ্যাডভোকেট আল মাসুদ চৌধুরী","16699","সাধারণ সম্পাদক ও পিপি, জেলা জজ আদালত"],["অ্যাডভোকেট আবু মো. সায়েম","16699","জিপি, জেলা জজ আদালত"],["অ্যাডভোকেট মিজানুর রহমান চৌধুরী","16699","জেলা পরিষদ প্রশাসক, ডোমার"],["অ্যাডভোকেট রাশেদুজ্জামান রাশেদ","16699","আইনজীবী সমিতি ভবন, হল রুম ৩, সদর"],["নীলফামারী জেলা আইনজীবী সমিতি","16699","জেলা জজ আদালত চত্বর, সদর"]].forEach(function(x){S("আইনি সহায়তা",x[0],x[1],x[2])});
-renderHome();
-</script>
-
-<style>
-#ticker{background:#b91c1c;color:#fff;border-radius:12px;padding:8px 10px;margin-bottom:10px;overflow:hidden;white-space:nowrap;font-size:15px;line-height:1.8}
-#ticker span{display:inline-block;padding-left:100%;animation:tick 60s linear infinite}
-@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}
-</style>
-<script>
 (function(){
-var box=document.createElement("div");
-box.id="ticker";
-box.innerHTML="🔥 <span>গরম খবর লোড হইতেছে...</span>";
-var s=document.getElementById("search");
-s.parentNode.insertBefore(box,s);
-var url="https://news.google.com/rss/search?q="+encodeURIComponent("নীলফামারী OR সৈয়দপুর OR ডোমার OR ডিমলা OR জলঢাকা OR কিশোরগঞ্জ")+"&hl=bn&gl=BD&ceid=BD:bn";
-fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url))
-.then(function(r){return r.json()})
-.then(function(j){
- if(j.status=="ok"&&j.items.length){
-  var titles=j.items.slice(0,10).map(function(it){return it.title.replace(/\s*-\s*[^-]+$/,"")});
-  if(!window._tickerText)box.innerHTML="🔥 <span>"+titles.join(" &nbsp;&nbsp;🔥&nbsp;&nbsp; ")+"</span>";
- }
-})
-.catch(function(){});
-})();
-</script>
-<script>
-(function(){
-var box=document.getElementById("ticker");
-function showText(t){
- if(!box||!t)return;
- var html="🔥 <span>"+t+" &nbsp;&nbsp;🔥&nbsp;&nbsp; "+t+"</span>";
- if(box.innerHTML!=html)box.innerHTML=html;
-}
+var box=$("ticker");
+function showText(t){if(!box||!t)return;var html="🔥 <span>"+t+" &nbsp;&nbsp;🔥&nbsp;&nbsp; "+t+"</span>";if(box.innerHTML!=html)box.innerHTML=html}
 db.collection("settings").doc("ticker").onSnapshot(function(doc){
  window._tickerText=doc.exists?doc.data().text:"";
  if(window._tickerText)showText(window._tickerText);
- var inp=document.getElementById("tickerInput");
- if(inp&&window._tickerText)inp.value=window._tickerText;
+ var inp=$("tickerInput");if(inp&&window._tickerText)inp.value=window._tickerText;
 });
 setInterval(function(){if(window._tickerText)showText(window._tickerText)},3000);
-var card=document.createElement("div");
-card.className="card";
-card.innerHTML="<h2>🔥 চলন্ত লেখা বদলান</h2>"
-+"<input id='tickerInput' placeholder='যেমন: মহান বিজয় দিবস উপলক্ষে সকলকে শুভেচ্ছা ও অভিনন্দন'>"
-+"<button onclick='saveTicker()'>চলন্ত লেখা সেভ করুন</button>"
-+"<p style='color:#666'>খালি রাখলে গরম খবর চলবে</p>";
-document.getElementById("adminPage").appendChild(card);
-window.saveTicker=async function(){
- var t=document.getElementById("tickerInput").value.trim();
- await db.collection("settings").doc("ticker").set({text:t});
- alert(t?"চলন্ত লেখা সেভ হইছে, এখন সবার ফোনে দেখাবে":"চলন্ত লেখা মুইছা গেছে, এখন গরম খবর চলবে");
-};
+var url="https://news.google.com/rss/search?q="+encodeURIComponent("নীলফামারী OR সৈয়দপুর OR ডোমার OR ডিমলা OR জলঢাকা OR কিশোরগঞ্জ")+"&hl=bn&gl=BD&ceid=BD:bn";
+fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url))
+.then(function(r){return r.json()})
+.then(function(j){if(j.status=="ok"&&j.items.length&&!window._tickerText){
+ var titles=j.items.slice(0,10).map(function(it){return it.title.replace(/\s*-\s*[^-]+$/,"")});
+ box.innerHTML="🔥 <span>"+titles.join(" &nbsp;&nbsp;🔥&nbsp;&nbsp; ")+"</span>"}})
+.catch(function(){});
 })();
-//sections["নাগরিক সেবা"].push(["⚖️","আইনি সহায়তা"]);
-//cats.push("আইনি সহায়তা");
-renderHome();let _oc=openCat;openCat=function(c){if(c=="চাকরি")return showJobs();_oc(c)};
-let jobTab="local",jobCache={};
-const JOBFEEDS={local:"https://news.google.com/rss/search?q="+encodeURIComponent("নিয়োগ বিজ্ঞপ্তি নীলফামারী OR চাকরি সৈয়দপুর OR নিয়োগ ডোমার OR নিয়োগ ডিমলা OR নিয়োগ জলঢাকা OR নিয়োগ কিশোরগঞ্জ")+"&hl=bn&gl=BD&ceid=BD:bn",govt:"https://news.google.com/rss/search?q="+encodeURIComponent("সরকারি চাকরির বিজ্ঞপ্তি OR নিয়োগ বিজ্ঞপ্তি")+"&hl=bn&gl=BD&ceid=BD:bn"};
-function showJobs(){hideAll();$("listPage").classList.remove("hidden");$("listTitle").innerHTML="💼 চাকরির বিজ্ঞপ্তি";$("list").innerHTML=`<div style="display:flex;gap:6px;margin-bottom:10px"><button class="chip" data-jtab="local" onclick="jobTab='local';loadJobs()" style="flex:1">📍 নীলফামারীর চাকরি</button><button class="chip" data-jtab="govt" onclick="jobTab='govt';loadJobs()" style="flex:1">🇧🇩 সরকারি চাকরি</button><button onclick="jobCache={};loadJobs()" style="width:auto;padding:9px 13px;border-radius:20px">🔄</button></div><div id="jobList"></div>`;loadJobs();scrollTo(0,0)}
-async function loadJobs(){let box=$("jobList");if(!box)return;document.querySelectorAll("[data-jtab]").forEach(b=>b.classList.toggle("on",b.dataset.jtab==jobTab));if(jobCache[jobTab])return drawJobs(jobCache[jobTab]);box.innerHTML='<p style="text-align:center;color:#777;padding:18px 0">চাকরির খবর লোড হইতেছে...</p>';let all=[];try{let j=await(await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(JOBFEEDS[jobTab]))).json();if(j.status=="ok")all=j.items.map(it=>({title:it.title,link:it.link,date:it.pubDate,img:it.thumbnail||""}))}catch(e){}jobCache[jobTab]=all.slice(0,40);drawJobs(jobCache[jobTab])}
-function drawJobs(list){let box=$("jobList");if(!box)return;box.innerHTML=list.length?list.map(n=>`<a href="${esc(n.link)}" target="_blank" style="display:block;text-decoration:none;color:#111;background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:12px;margin-bottom:10px">${n.img?`<img src="${esc(n.img)}" style="width:100%;height:160px;object-fit:cover;border-radius:10px;margin-bottom:9px" onerror="this.remove()">`:""}<b style="font-size:16px;line-height:1.5">${esc(n.title.replace(/\s*-\s*[^-]+$/,""))}</b><div style="color:#888;font-size:13px;margin-top:6px">💼 ${ago(n.date)} · বিস্তারিত দেখতে চাপ দাও</div></a>`).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এখন চাকরির খবর পাওয়া যাইতেছে না।<br>ইন্টারনেট চেক কইরা আবার ঢোকো।</p>'}</script></body></html>
-<script>
-let docPhoto="";
-setInterval(function(){
- if(curCat!="ডাক্তার"||!$("fName")||$("fDegree"))return;
- $("fName").placeholder="২. ডাক্তারের নাম";
- $("fPhone").placeholder="৫. যোগাযোগের জন্য ফোন নম্বর";
- $("fArea").style.display="none";
- let box=$("fName").parentNode;
- let p=document.createElement("input");p.type="file";p.accept="image/*";p.id="fPhoto";
- p.onchange=function(){let f=p.files[0];if(!f)return;let img=new Image();img.onload=function(){let c=document.createElement("canvas");let s=Math.min(1,300/img.width);c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);docPhoto=c.toDataURL("image/jpeg",0.7);alert("ছবি নেওয়া হইছে")};img.src=URL.createObjectURL(f)};
- box.insertBefore(p,$("fName"));
- let lb=document.createElement("b");lb.textContent="১. ছবি দিন";box.insertBefore(lb,p);
- [["fDegree","৩. ডিগ্রি ও কোন কোন রোগের রোগী দেখেন"],["fWhere","৪. কোথায় বসেন ও কোন সময় রোগী দেখেন"]].forEach(function(x){
-  let i=document.createElement("input");i.id=x[0];i.placeholder=x[1];box.insertBefore(i,$("fPhone"))});
- let btn=box.querySelector("button");if(btn)btn.onclick=saveDoctor;
-},500);
-async function saveDoctor(){
- let data={cat:"ডাক্তার",name:$("fName").value.trim(),phone:$("fPhone").value.trim(),
- degree:$("fDegree").value.trim(),whereTime:$("fWhere").value.trim(),photo:docPhoto};
- data.area=data.degree+" · "+data.whereTime;
- if(!data.name||!data.phone)return alert("নাম আর ফোন নম্বর দাও");
- if(editingId){await db.collection("entries").doc(editingId).update(data);editingId=null;alert("এডিট হইছে")}
- else{
-  if(editingSeed&&editingSeed.name!=data.name)await db.collection("entries").add({cat:editingSeed.cat,name:editingSeed.name,deleted:true,created:Date.now()});
-  data.created=Date.now();await db.collection("entries").add(data);alert("যোগ হইছে, এখন সবার ফোনে দেখাবে");editingSeed=null}
- docPhoto="";openCat("ডাক্তার")}
-function editDoctor(i){let e=window._list[i];if(!e)return;editingId=e.id||null;editingSeed=e.seed?{cat:e.cat,name:e.name}:null;
- $("cForm").style.display="block";$("fName").value=e.name||"";$("fPhone").value=e.phone||"";
- if($("fDegree"))$("fDegree").value=e.degree||e.area||"";
- if($("fWhere"))$("fWhere").value=e.whereTime||"";docPhoto=e.photo||"";
- $("cForm").scrollIntoView({behavior:"smooth"});alert("তথ্য উপরে উঠছে, ঠিক কইরা সেভ করো")}
-let _dc=drawCat;
-drawCat=function(){
- if(curCat!="ডাক্তার")return _dc();
- let q=($("catSearch")?$("catSearch").value:"").trim(),admin=localStorage.getItem("isAdmin")=="1";
- let list=allEntries().filter(e=>e.cat=="ডাক্তার")
- .filter(e=>!q||(e.name+" "+(e.phone||"")+" "+(e.area||"")).includes(q))
- .sort((a,b)=>(a.created||0)-(b.created||0));
- window._list=list;
- $("catCount").textContent="মোট "+bn(list.length)+" টা তথ্য";
- $("catList").innerHTML=list.length?list.map(function(e,i){
-  let ph=String(e.phone||"").replace(/[^0-9]/g,"");
-  return `<div class="ecard" style="text-align:center">
-  ${e.photo?`<img src="${e.photo}" style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #059669">`:`<div style="font-size:60px">👨‍⚕️</div>`}
-  <div><b style="font-size:18px">${esc(e.name)}</b></div>
-  ${e.degree||e.area?`<div style="color:#444;margin:5px 0">🎓 ${esc(e.degree||e.area)}</div>`:""}
-  ${e.whereTime?`<div style="color:#555;margin:5px 0">📍 ${esc(e.whereTime)}</div>`:""}
-  ${e.phone?`<div class="callrow"><a href="tel:${esc(e.phone)}" style="background:#059669">📞 ${bn(e.phone)}</a>${ph.length>=11?`<a href="https://wa.me/88${ph.slice(-11)}" target="_blank" style="background:#25d366">💬 WhatsApp</a>`:""}</div>`:""}
-  ${admin?`<div style="margin-top:8px"><button class="small" onclick="editDoctor(${i})">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="delCatEntry(${i})">🗑️ ডিলিট</button></div>`:""}
-  </div>`}).join("")
-  :'<p style="text-align:center;color:#777;padding:18px 0">এখনো তথ্য নাই।</p>'};
-</script>
-<script>
-setInterval(function(){
- if(curCat!="ডাক্তার"||!$("fDegree")||$("fClinic"))return;
- let i=document.createElement("input");i.id="fClinic";
- i.placeholder="কোন ক্লিনিক/হাসপাতালে বসেন (নাম হুবহু লিখুন)";
- $("fDegree").parentNode.insertBefore(i,$("fWhere"));
- let btn=$("fDegree").parentNode.querySelector("button");
- if(btn)btn.onclick=saveDoctor2;
-},500);
-async function saveDoctor2(){
- let data={cat:"ডাক্তার",name:$("fName").value.trim(),phone:$("fPhone").value.trim(),
- degree:$("fDegree").value.trim(),whereTime:$("fWhere").value.trim(),
- clinic:$("fClinic").value.trim(),photo:docPhoto};
- data.area=data.degree+" · "+data.whereTime+" · "+data.clinic;
- if(!data.name||!data.phone)return alert("নাম আর ফোন নম্বর দাও");
- if(editingId){await db.collection("entries").doc(editingId).update(data);editingId=null;alert("এডিট হইছে")}
- else{
-  if(editingSeed&&editingSeed.name!=data.name)await db.collection("entries").add({cat:editingSeed.cat,name:editingSeed.name,deleted:true,created:Date.now()});
-  data.created=Date.now();await db.collection("entries").add(data);alert("যোগ হইছে");editingSeed=null}
- docPhoto="";openCat("ডাক্তার")}
-function clinicMatch(e,name){
- if(e.clinic)return e.clinic.trim()==name.trim();
- let clean=s=>s.replace(/জেনারেল|হাসপাতাল|ক্লিনিক|\(.*?\)/g,"").trim();
- let a=clean(name),b=e.area||"";
- return a&&b.includes(a.split(" ")[0])&&b.includes(a.split(" ").slice(-1)[0])}
-function showClinic(name){
- hideAll();$("listPage").classList.remove("hidden");
- $("listTitle").innerHTML="🏥 "+esc(name);
- let docs=allEntries().filter(e=>e.cat=="ডাক্তার"&&clinicMatch(e,name));
- window._list=docs;
- $("list").innerHTML="<p style='color:#666'>এইখানে বসেন এমন ডাক্তার: "+bn(docs.length)+" জন</p>"
- +(docs.length?docs.map(function(e,i){
-  let ph=String(e.phone||"").replace(/[^0-9]/g,"");
-  return `<div class="ecard" style="text-align:center">
-  ${e.photo?`<img src="${e.photo}" style="width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #059669">`:`<div style="font-size:60px">👨‍⚕️</div>`}
-  <div><b style="font-size:18px">${esc(e.name)}</b></div>
-  ${e.degree||e.area?`<div style="color:#444;margin:5px 0">🎓 ${esc(e.degree||e.area)}</div>`:""}
-  ${e.whereTime?`<div style="color:#555;margin:5px 0">📍 ${esc(e.whereTime)}</div>`:""}
-  ${e.phone?`<div class="callrow"><a href="tel:${esc(e.phone)}" style="background:#059669">📞 ${bn(e.phone)}</a>${ph.length>=11?`<a href="https://wa.me/88${ph.slice(-11)}" target="_blank" style="background:#25d366">💬 WhatsApp</a>`:""}</div>`:""}
-  </div>`}).join("")
-  :'<p style="text-align:center;color:#777;padding:18px 0">এই ক্লিনিকের ডাক্তার এখনো যোগ হয় নাই।<br>ডাক্তার পেজ থাইকা যোগ করার সময় ক্লিনিকের নামটা লিখা দিও।</p>');
- scrollTo(0,0)}
-let _dc2=drawCat;
-drawCat=function(){
- if(curCat!="হাসপাতাল")return _dc2();
- let q=($("catSearch")?$("catSearch").value:"").trim(),admin=localStorage.getItem("isAdmin")=="1";
- let list=allEntries().filter(e=>e.cat=="হাসপাতাল")
- .filter(e=>!q||(e.name+" "+(e.area||"")).includes(q))
- .sort((a,b)=>(a.created||0)-(b.created||0));
- window._list=list;
- $("catCount").textContent="মোট "+bn(list.length)+" টা তথ্য · কার্ডে চাপ দিলে ডাক্তার দেখাইবো";
- $("catList").innerHTML=list.map(function(e,i){
-  let n=allEntries().filter(d=>d.cat=="ডাক্তার"&&clinicMatch(d,e.name)).length;
-  return `<div class="ecard" onclick="showClinic(window._list[${i}].name)" style="cursor:pointer">
-  <b style="font-size:17px">🏥 ${esc(e.name)}</b>
-  ${e.area?`<div style="color:#555;margin:5px 0">📍 ${esc(e.area)}</div>`:""}
-  <div style="color:#059669;font-weight:bold">👨‍⚕️ ডাক্তার ${bn(n)} জন · দেখতে চাপ দাও ›</div>
-  ${e.phone?`<div class="callrow"><a href="tel:${esc(e.phone)}" onclick="event.stopPropagation()" style="background:#059669">📞 ${bn(e.phone)}</a></div>`:""}
-  ${admin?`<div style="margin-top:8px"><button class="small" onclick="event.stopPropagation();editCatEntry(${i})">✏️ এডিট</button> <button class="small" style="background:#e53935" onclick="event.stopPropagation();delCatEntry(${i})">🗑️ ডিলিট</button></div>`:""}
-  </div>`}).join("")};
-</script>
+renderHome();loadWeather();
+</script></body></html>
