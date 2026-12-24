@@ -473,4 +473,17 @@ b.style.cssText='position:fixed;top:16px;right:14px;left:auto;transform:none;z-i
 }
 });
 },300);
+   </script><script>
+(function(){
+function hideAdmin(){
+if(location.hash==='#admin')return;
+document.querySelectorAll('button,a,div,span').forEach(function(el){
+var t=(el.textContent||'').trim();
+if((t==='অ্যাডমিন'||t==='Admin'||t==='⚙️ অ্যাডমিন')&&el.children.length<3){
+el.style.display='none';
+}
+});
+}
+setInterval(hideAdmin,500);
+})();
    </script></body></html>
