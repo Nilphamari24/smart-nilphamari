@@ -425,4 +425,27 @@ window.delOfficer=async function(i,station){
  setTimeout(function(){showOfficers(station)},600);
 };
 })();
+</script><script>
+[["মোঃ হুমায়ূন কবির","জেলা প্রশাসক ও জেলা ম্যাজিস্ট্রেট","01715081480"],
+["মোঃ সাইদুল ইসলাম","অতিরিক্ত জেলা প্রশাসক (রাজস্ব)","01911101422"],
+["নুজহাত তাসনীম আওন","অতিরিক্ত জেলা প্রশাসক (সার্বিক)","01733390646"],
+["মোঃ মেহেদী মোর্শেদ","অতিরিক্ত জেলা প্রশাসক (শিক্ষা ও আইসিটি)","02589955300"]
+].forEach(function(x){
+ SEED.push({cat:"থানার কর্মকর্তা",sub:"জেলা প্রশাসকের কার্যালয়",name:x[0],area:x[1],phone:x[2],seed:1});
+});
+(function(){
+var _d=drawCat;
+drawCat=function(){
+ _d();
+ if(curCat!="সরকারি অফিস")return;
+ document.querySelectorAll("#catList .ecard").forEach(function(card,i){
+  var e=window._list[i];if(!e)return;
+  var b=document.createElement("button");
+  b.textContent="👥 কর্মকর্তাদের দেখুন";
+  b.style.cssText="width:100%;margin-top:9px;background:#1d4ed8";
+  b.onclick=function(){showOfficers(e.name)};
+  card.appendChild(b);
+ });
+};
+})();
 </script></body></html>
