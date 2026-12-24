@@ -358,4 +358,71 @@ fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url))
 .catch(function(){});
 })();
 renderHome();loadWeather();
+</script><script>
+[["নীলফামারী সদর থানা","জিল্লুর রহমান","ওসি","01713373909"],
+["সৈয়দপুর থানা","রেজাউল করিম রেজা","ওসি","01713373910"],
+["জলঢাকা থানা","আজিম উদ্দিন","ওসি","01713373911"],
+["কিশোরগঞ্জ থানা","আব্দুল গফুর","ওসি","01713373912"],
+["ডোমার থানা","ফেরদৌস আলম সরকার","ওসি","01713373913"],
+["ডিমলা থানা","মো. আশরাফুল ইসলাম","ওসি","01713373914"],
+["ডিমলা থানা","শাহিন জামান দেওয়ান","ইন্সপেক্টর (তদন্ত)","01713373914"],
+["ডিমলা থানা","মো. একরামুল হক","এসআই","01713373914"]
+].forEach(function(x){
+ SEED.push({cat:"থানার কর্মকর্তা",sub:x[0],name:x[1],area:x[2],phone:x[3],seed:1});
+});
+(function(){
+var _draw=drawCat;
+drawCat=function(){
+ _draw();
+ if(curCat!="থানা ও পুলিশ")return;
+ var cards=document.querySelectorAll("#catList .ecard");
+ cards.forEach(function(card,i){
+  var e=window._list[i];if(!e)return;
+  var b=document.createElement("button");
+  b.textContent="👮 কর্মকর্তাদের দেখুন";
+  b.style.cssText="width:100%;margin-top:9px;background:#1d4ed8";
+  b.onclick=function(){showOfficers(e.name)};
+  card.appendChild(b);
+ });
+};
+window.showOfficers=function(station){
+ var admin=localStorage.getItem("isAdmin")=="1";
+ var list=allEntries().filter(function(e){return e.cat=="থানার কর্মকর্তা"&&e.sub==station});
+ window._officers=list;
+ var html='<button onclick="drawCat()">← থানার তালিকায় ফিরুন</button>'
+ +'<h3 style="margin:12px 0">👮 '+esc(station)+'</h3>';
+ if(admin){
+  html+='<button class="addbtn" onclick="toggleForm(\'oForm\')">+ কর্মকর্তা যোগ করুন</button>'
+  +'<div class="formbox" id="oForm"><b>কর্মকর্তা যোগ করুন</b>'
+  +'<input id="oName" placeholder="কর্মকর্তার নাম">'
+  +'<select id="oPost"><option>ওসি</option><option>ইন্সপেক্টর (তদন্ত)</option><option>এসআই</option><option>এএসআই</option><option>কনস্টেবল</option><option>অন্যান্য</option></select>'
+  +'<input id="oPhone" placeholder="মোবাইল নম্বর" type="tel">'
+  +'<button onclick="saveOfficer(\''+station.replace(/'/g,"")+'\')">সেভ করুন</button></div>';
+ }
+ html+=list.length?list.map(function(e,i){
+  return '<div class="ecard"><b style="font-size:17px">'+esc(e.name)+'</b>'
+  +' <span style="background:#dbeafe;border-radius:10px;padding:2px 8px;font-size:12px">'+esc(e.area||"")+'</span>'
+  +(e.phone?'<div class="callrow"><a href="tel:'+esc(e.phone)+'" style="background:#059669">📞 '+bn(e.phone)+'</a></div>':"")
+  +(admin?'<div style="margin-top:8px"><button class="small" style="background:#e53935" onclick="delOfficer('+i+',\''+station.replace(/'/g,"")+'\')">🗑️ ডিলিট</button></div>':"")
+  +'</div>';
+ }).join(""):'<p style="text-align:center;color:#777;padding:18px 0">এই থানায় এখনো কর্মকর্তার নাম যোগ হয় নাই।</p>';
+ document.getElementById("catList").innerHTML=html;
+ document.getElementById("catCount").textContent="মোট "+bn(list.length)+" জন কর্মকর্তা";
+ scrollTo(0,0);
+};
+window.saveOfficer=async function(station){
+ var name=document.getElementById("oName").value.trim();
+ var phone=document.getElementById("oPhone").value.trim();
+ if(!name||!phone)return alert("নাম আর মোবাইল নম্বর দাও");
+ await db.collection("entries").add({cat:"থানার কর্মকর্তা",sub:station,name:name,area:document.getElementById("oPost").value,phone:phone,created:Date.now()});
+ alert("কর্মকর্তা যোগ হইছে");
+ setTimeout(function(){showOfficers(station)},600);
+};
+window.delOfficer=async function(i,station){
+ var e=window._officers[i];
+ if(!e||!confirm("নামটা মুইছা ফেলবা?"))return;
+ if(e.id)await db.collection("entries").doc(e.id).delete();
+ setTimeout(function(){showOfficers(station)},600);
+};
+})();
 </script></body></html>
