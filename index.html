@@ -448,4 +448,20 @@ drawCat=function(){
  });
 };
 })();
-</script></body></html>
+</script><script>
+(function(){
+var l=document.createElement('link');l.rel='manifest';l.href='manifest.json';document.head.appendChild(l);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+var dp=null;
+var b=document.createElement('button');
+b.textContent='📲 অ্যাপ ইনস্টল করুন';
+b.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:9999;background:#0a7d3b;color:#fff;border:none;padding:13px 24px;border-radius:30px;font-size:16px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.35);cursor:pointer';
+document.body.appendChild(b);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;});
+b.onclick=function(){
+if(dp){dp.prompt();dp.userChoice.then(function(){dp=null;});}
+else{alert('ব্রাউজারের উপরের তিন ডট (⋮) মেনুতে চাপ দিয়া "Install app" বা "Add to Home screen" বাছাই করুন');}
+};
+if(window.matchMedia('(display-mode: standalone)').matches){b.style.display='none';}
+})();
+   </script></body></html>
